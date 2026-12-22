@@ -14,9 +14,10 @@ header{position:sticky;top:0;z-index:20;background:rgba(8,8,8,.94);backdrop-filt
 .nav{max-width:1240px;margin:auto;padding:10px 24px;display:flex;align-items:center;justify-content:space-between;gap:20px}
 .brand{display:inline-flex;align-items:center;font-family:Impact,'Arial Narrow',sans-serif;font-size:29px;letter-spacing:2px;font-style:italic;text-shadow:2px 2px 0 #a21a12,4px 4px 0 #3b0907;line-height:1}
 .brand span{color:var(--red)}
-.brand-logo{display:block;height:48px;width:auto;max-width:160px;object-fit:contain;filter:drop-shadow(0 2px 10px rgba(237,43,24,.35));transition:transform .2s}
+.brand-logo{display:block;height:54px;width:auto;max-width:190px;object-fit:contain;filter:drop-shadow(0 2px 10px rgba(237,43,24,.35));transition:transform .2s}
 .brand:hover .brand-logo{transform:scale(1.04)}
-footer .brand-logo{height:52px}
+footer .brand-logo{height:56px}
+.manifesto-logo{display:block;margin:auto;width:min(100%,440px);height:auto;object-fit:contain;filter:drop-shadow(0 12px 28px rgba(237,43,24,.32));transform:rotate(-3deg)}
 .links{display:flex;gap:28px;text-transform:uppercase;font-size:11px;letter-spacing:1.7px;color:#d6d0ca}.links a:hover{color:#ff5a24}
 .navright{display:flex;align-items:center;gap:12px}.iconbtn{background:none;border:1px solid #403531;color:white;padding:10px 13px;border-radius:2px}.cartcount{display:inline-grid;place-items:center;background:var(--red);width:19px;height:19px;border-radius:50%;font-size:11px;margin-left:5px}
 .menuBtn{display:none}
@@ -909,7 +910,17 @@ function applySiteToDom(){
   document.getElementById('manTitle').innerHTML=`${escHtml(s.manTitle1)}<br><span>${escHtml(s.manTitle2)}</span>`;
   document.getElementById('manDesc').textContent=s.manDesc||'';
   document.getElementById('manCta').textContent=s.manCta||'';
-  document.getElementById('manMark').textContent=s.manMark||'';
+  const manMarkEl=document.getElementById('manMark');
+  if(brandSrc){
+    manMarkEl.innerHTML=`<img class="manifesto-logo" src="${brandSrc}" alt="${escHtml(s.manMark||brandAlt)}">`;
+  }else{
+    manMarkEl.textContent=s.manMark||'';
+  }
+  if(brandSrc){
+    let fav=document.getElementById('siteFavicon');
+    if(!fav){fav=document.createElement('link');fav.id='siteFavicon';fav.rel='icon';fav.type='image/png';document.head.appendChild(fav);}
+    fav.href=brandSrc;
+  }
   document.getElementById('footTagline').textContent=s.footTagline||'';
   const emailEl=document.getElementById('footEmail');
   emailEl.href=`mailto:${s.email||'contato@purgatory.com.br'}`;
