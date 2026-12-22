@@ -70,6 +70,15 @@ canvas#reelCanvas{width:100%;height:100%;display:block}
 .voice-slider label{display:flex;justify-content:space-between;font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#b8afa7;margin-bottom:5px;font-weight:bold}
 .voice-slider input[type="range"]{width:100%;accent-color:var(--red);cursor:pointer}
 .voice-hint{font-size:11px;color:#9f968e;line-height:1.45;background:#141110;border:1px solid #29201d;padding:8px 10px}
+.gemini-box{background:linear-gradient(135deg,rgba(237,43,24,.10),rgba(255,136,26,.06));border:1px solid #593026;padding:12px;display:flex;flex-direction:column;gap:9px}
+.gemini-box-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.gemini-box-title{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:#ff9a73}
+.gemini-badge{font-size:10px;text-transform:uppercase;letter-spacing:.8px;padding:3px 8px;font-weight:bold;border:1px solid #5a3c33;color:#d6cfc7;background:#161211}
+.gemini-badge.on{color:#7ff2b5;border-color:rgba(37,211,102,.45);background:rgba(37,211,102,.14)}
+.gemini-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.gemini-row input,.gemini-row select{flex:1;min-width:170px;background:#070707;border:1px solid #473530;color:#f5f2ed;padding:8px 10px;font:inherit;font-size:12px}
+.gemini-link{font-size:11px;color:#ff8a62;text-decoration:underline;white-space:nowrap}
+.gemini-status{font-size:11px;color:#b8afa7;line-height:1.4}
 .back-link{color:#cfc7bf;text-decoration:none;font-size:11px;text-transform:uppercase;letter-spacing:1.2px;border:1px solid #3f322e;padding:8px 12px}
 .back-link:hover{border-color:var(--red);color:#fff}
 @media(max-width:860px){.layout{grid-template-columns:1fr}.phone-wrap{position:static}.phone-frame{width:min(320px,90vw)}.narrator-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -116,6 +125,30 @@ canvas#reelCanvas{width:100%;height:100%;display:block}
 <div class="voice-box-head">
 <h3>Escolher <span>Narradores (Vozes Suaves &amp; Cinema)</span></h3>
 <span class="voice-count-pill" id="voiceCountPill">Carregando vozes...</span>
+</div>
+
+<div class="gemini-box">
+<div class="gemini-box-head">
+<span class="gemini-box-title">✨ Vozes IA de Estúdio (Gemini TTS — 30 vozes reais)</span>
+<span class="gemini-badge" id="geminiBadge">Desativado • usando voz do navegador</span>
+</div>
+<div class="gemini-row">
+<input type="password" id="geminiApiKey" placeholder="Cole sua chave Gemini API (salva só no seu navegador)" autocomplete="off">
+<button type="button" class="btn primary" id="btnSaveGeminiKey" style="padding:8px 12px">💾 Ativar</button>
+<button type="button" class="btn" id="btnClearGeminiKey" style="padding:8px 10px;display:none">✕</button>
+<a class="gemini-link" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Pegar chave grátis ↗</a>
+</div>
+<div class="gemini-row">
+<select id="geminiVoiceSelect" aria-label="Voz de estúdio Gemini"></select>
+<select id="geminiModelSelect" aria-label="Modelo Gemini TTS" style="max-width:210px">
+<option value="gemini-3.8-flash-tts">Gemini 3.8 Flash TTS (Estúdio)</option>
+<option value="gemini-3.8-flash-lite-tts">Gemini 3.8 Flash-Lite TTS (Rápido)</option>
+</select>
+<button type="button" class="btn" id="btnPreloadGemini" style="padding:8px 12px">✨ Gerar 7 cenas</button>
+</div>
+<div class="gemini-status" id="geminiStatus">
+Ative com sua chave do Google AI Studio para liberar <strong>30 vozes reais suaves e naturais em qualquer navegador</strong> — e o áudio da voz sai gravado automaticamente no vídeo MP4/WebM em 1 clique!
+</div>
 </div>
 
 <div class="narrator-grid" id="narratorGrid"></div>
@@ -174,6 +207,39 @@ Escolha um <strong>Narrador suave ou estilo cinema</strong> acima e clique em <s
 <script>
 const LOGO_DATA_URI = "./logo.png";
 
+const GEMINI_STUDIO_VOICES = [
+  { id: 'Achernar', label: 'Achernar — Feminina Suave (Soft)' },
+  { id: 'Vindemiatrix', label: 'Vindemiatrix — Gentil / Aconchegante (Gentle)' },
+  { id: 'Sulafat', label: 'Sulafat — Calorosa / Podcast (Warm)' },
+  { id: 'Algieba', label: 'Algieba — Masculina Macia (Smooth)' },
+  { id: 'Despina', label: 'Despina — Feminina Suave / Editorial (Smooth)' },
+  { id: 'Enceladus', label: 'Enceladus — Sussurrada / Íntima (Breathy)' },
+  { id: 'Callirrhoe', label: 'Callirrhoe — Leve / Descontraída (Easy-going)' },
+  { id: 'Aoede', label: 'Aoede — Leve / Comercial (Breezy)' },
+  { id: 'Umbriel', label: 'Umbriel — Tranquila (Easy-going)' },
+  { id: 'Achird', label: 'Achird — Amigável (Friendly)' },
+  { id: 'Leda', label: 'Leda — Jovem e Suave (Youthful)' },
+  { id: 'Erinome', label: 'Erinome — Clara (Clear)' },
+  { id: 'Iapetus', label: 'Iapetus — Limpa (Clear)' },
+  { id: 'Schedar', label: 'Schedar — Equilibrada (Even)' },
+  { id: 'Zubenelgenubi', label: 'Zubenelgenubi — Casual (Casual)' },
+  { id: 'Puck', label: 'Puck — Carismático / Tech (Upbeat)' },
+  { id: 'Charon', label: 'Charon — IA / Preciso (Informative)' },
+  { id: 'Algenib', label: 'Algenib — Grave / Sombrio (Gravelly)' },
+  { id: 'Gacrux', label: 'Gacrux — Trailer / Maduro (Mature)' },
+  { id: 'Kore', label: 'Kore — Firme (Firm)' },
+  { id: 'Orus', label: 'Orus — Firme Masculina (Firm)' },
+  { id: 'Zephyr', label: 'Zephyr — Brilhante (Bright)' },
+  { id: 'Autonoe', label: 'Autonoe — Vibrante (Bright)' },
+  { id: 'Fenrir', label: 'Fenrir — Energético (Excitable)' },
+  { id: 'Laomedeia', label: 'Laomedeia — Animada (Upbeat)' },
+  { id: 'Sadachbia', label: 'Sadachbia — Viva (Lively)' },
+  { id: 'Sadaltager', label: 'Sadaltager — Apresentador (Knowledgeable)' },
+  { id: 'Rasalgethi', label: 'Rasalgethi — Informativo (Informative)' },
+  { id: 'Alnilam', label: 'Alnilam — Direto (Firm)' },
+  { id: 'Pulcherrima', label: 'Pulcherrima — Expressiva (Forward)' }
+];
+
 const NARRATORS = [
   {
     id: 'suave_fem',
@@ -183,6 +249,8 @@ const NARRATORS = [
     name: 'Voz Feminina Suave',
     desc: 'Doce, serena e natural, leitura leve sem pressa',
     gender: 'female',
+    geminiVoice: 'Achernar',
+    geminiStyle: 'soft, gentle, serene, warm natural Brazilian Portuguese narrator',
     preferredVoices: ['Francisca', 'Manuela', 'Brenda', 'Giovanna', 'Maria'],
     rate: 0.94,
     pitch: 1.02,
@@ -206,6 +274,8 @@ const NARRATORS = [
     name: 'Locutor Masculino Suave',
     desc: 'Voz masculina calma, limpa e acolhedora',
     gender: 'male',
+    geminiVoice: 'Algieba',
+    geminiStyle: 'smooth, calm, warm, reassuring Brazilian Portuguese male narrator',
     preferredVoices: ['Fabio', 'Fábio', 'Antonio', 'Valerio', 'Valério', 'Nicolau', 'Daniel'],
     rate: 0.93,
     pitch: 0.96,
@@ -229,6 +299,8 @@ const NARRATORS = [
     name: 'Narradora Aconchegante',
     desc: 'Tom tranquilo, próximo e delicado, ritmo pausado',
     gender: 'female',
+    geminiVoice: 'Vindemiatrix',
+    geminiStyle: 'gentle, cozy, soothing, unhurried Brazilian Portuguese narrator',
     preferredVoices: ['Thalita', 'Giovanna', 'Leila', 'Elza', 'Francisca'],
     rate: 0.90,
     pitch: 0.98,
@@ -252,6 +324,8 @@ const NARRATORS = [
     name: 'Podcast / Conversa Calma',
     desc: 'Natural e relaxada, como uma conversa de estúdio',
     gender: 'any',
+    geminiVoice: 'Sulafat',
+    geminiStyle: 'warm, relaxed, friendly conversational Brazilian Portuguese podcast narrator',
     preferredVoices: ['Antonio', 'Thalita', 'Fabio', 'Fábio', 'Francisca', 'Google'],
     rate: 0.95,
     pitch: 0.97,
@@ -268,6 +342,56 @@ const NARRATORS = [
     ]
   },
   {
+    id: 'sussurrada',
+    group: 'soft',
+    icon: '🌬',
+    tag: 'Voz Suave',
+    name: 'Voz Íntima & Serena',
+    desc: 'Macia, aveludada e envolvente para storytelling',
+    gender: 'any',
+    geminiVoice: 'Enceladus',
+    geminiStyle: 'soft, breathy, velvety, calm intimate Brazilian Portuguese storyteller',
+    preferredVoices: ['Giovanna', 'Manuela', 'Valerio', 'Valério', 'Francisca'],
+    rate: 0.91,
+    pitch: 0.98,
+    pauseMs: 280,
+    sample: 'Cada detalhe do site da Purgatory foi desenhado para envolver quem chega e transformar visitas em pedidos.',
+    scripts: [
+      'Cada detalhe do site da Purgatory foi desenhado para envolver quem chega e transformar visitas em pedidos reais.',
+      'Os novos lançamentos entram em cena com contagem regressiva ao vivo e acesso antecipado pela lista VIP no WhatsApp.',
+      'Na vitrine, a navegação é fluida e intuitiva: filtros por categoria, tamanhos do P ao GG e sacola rápida em qualquer tela.',
+      'Ao fechar a compra, tudo flui com tranquilidade: Pix com QR Code automático, cartão parcelado, CEP preenchido na hora e cupons únicos por cliente.',
+      'Assim que o pedido é enviado, uma confirmação automática segue para o WhatsApp oficial, junto ao vídeo lookbook e ao Instagram.',
+      'Nos bastidores, o painel administrativo com senha mantém tudo sob controle: produtos, fotos, cores, cupons e pedidos em segundos.',
+      'Purgatory. Estilo próprio, calma nos detalhes e força nas vendas. Acesse agora e vista sua rebeldia.'
+    ]
+  },
+  {
+    id: 'relaxada',
+    group: 'soft',
+    icon: '🌊',
+    tag: 'Voz Suave',
+    name: 'Voz Leve & Descontraída',
+    desc: 'Simpática, fluida e muito agradável de ouvir',
+    gender: 'female',
+    geminiVoice: 'Callirrhoe',
+    geminiStyle: 'easy-going, light, pleasant, smooth Brazilian Portuguese narrator',
+    preferredVoices: ['Brenda', 'Yara', 'Thalita', 'Francisca', 'Maria'],
+    rate: 0.96,
+    pitch: 1.01,
+    pauseMs: 240,
+    sample: 'Olha como ficou leve e fácil comprar no site da Purgatory. Tudo pensado para funcionar no seu ritmo.',
+    scripts: [
+      'Olha como ficou leve e fácil comprar no site da Purgatory. Uma loja moderna, feita para atender no ritmo dos seus clientes.',
+      'Tem área de lançamentos com contagem regressiva ao vivo e lista VIP direto no WhatsApp para avisar cada novidade.',
+      'No catálogo, você filtra por categoria, escolhe o tamanho e joga na sacola em segundos, no celular ou no computador.',
+      'Na hora de pagar, sem complicação: Pix com QR Code automático, cartão parcelado, busca de CEP e cupons exclusivos de um uso por pessoa.',
+      'Pedido fechado, confirmação automática direto no WhatsApp da loja, tudo conectado ao vídeo lookbook e ao Instagram.',
+      'E no painel admin protegido por senha, você muda fotos, produtos, textos, cores, cupons e confirma pagamentos com um clique.',
+      'Purgatory. Tudo pronto para atender bem e vender todos os dias. Acesse agora e vista sua rebeldia.'
+    ]
+  },
+  {
     id: 'fashion',
     group: 'soft',
     icon: '✨',
@@ -275,6 +399,8 @@ const NARRATORS = [
     name: 'Editorial Fashion Suave',
     desc: 'Feminina elegante, moderna e suave',
     gender: 'female',
+    geminiVoice: 'Despina',
+    geminiStyle: 'smooth, stylish, graceful Brazilian Portuguese fashion editorial narrator',
     preferredVoices: ['Manuela', 'Brenda', 'Yara', 'Leticia', 'Letícia', 'Francisca'],
     rate: 0.97,
     pitch: 1.04,
@@ -298,6 +424,8 @@ const NARRATORS = [
     name: 'Narradora Comercial',
     desc: 'Feminina clara, articulada e agradável',
     gender: 'female',
+    geminiVoice: 'Aoede',
+    geminiStyle: 'breezy, clear, friendly professional Brazilian Portuguese commercial narrator',
     preferredVoices: ['Leticia', 'Letícia', 'Francisca', 'Maria', 'Thalita'],
     rate: 0.99,
     pitch: 1.00,
@@ -321,6 +449,8 @@ const NARRATORS = [
     name: 'Gênio Tech Irônico',
     desc: 'Confiante, espirituoso e afiado no ritmo de herói bilionário',
     gender: 'male',
+    geminiVoice: 'Puck',
+    geminiStyle: 'confident, witty, charismatic, slightly ironic Brazilian Portuguese tech presenter',
     preferredVoices: ['Donato', 'Antonio', 'Daniel', 'Julio', 'Júlio'],
     rate: 1.01,
     pitch: 0.97,
@@ -344,6 +474,8 @@ const NARRATORS = [
     name: 'IA de Armadura',
     desc: 'Elegante, calmo e preciso como um assistente de alta tecnologia',
     gender: 'male',
+    geminiVoice: 'Charon',
+    geminiStyle: 'calm, refined, articulate futuristic AI assistant speaking Brazilian Portuguese',
     preferredVoices: ['Valerio', 'Valério', 'Fabio', 'Fábio', 'Nicolau', 'Antonio'],
     rate: 0.96,
     pitch: 1.01,
@@ -367,6 +499,8 @@ const NARRATORS = [
     name: 'Vigilante Sombrio',
     desc: 'Voz grave, intensa, pausada e cinematográfica',
     gender: 'male',
+    geminiVoice: 'Algenib',
+    geminiStyle: 'deep, gravelly, intense, cinematic dark Brazilian Portuguese narrator',
     preferredVoices: ['Humberto', 'Julio', 'Júlio', 'Antonio', 'Daniel'],
     rate: 0.89,
     pitch: 0.80,
@@ -390,6 +524,8 @@ const NARRATORS = [
     name: 'Trailer de Cinema',
     desc: 'Locução grandiosa de blockbuster com pausas dramáticas',
     gender: 'male',
+    geminiVoice: 'Gacrux',
+    geminiStyle: 'mature, epic, resonant movie trailer narrator in Brazilian Portuguese',
     preferredVoices: ['Humberto', 'Antonio', 'Fabio', 'Fábio', 'Daniel'],
     rate: 0.91,
     pitch: 0.84,
@@ -648,13 +784,218 @@ function stopBeat() {
   if (beatTimer) { clearInterval(beatTimer); beatTimer = null; }
 }
 
-// Narradores & Vozes Web Speech API (pt-BR) + Audio Proprio
+// Narradores & Vozes Gemini 3.8 Flash TTS (30 vozes reais) + Web Speech API + Audio Proprio
 let availableVoices = [];
 let selectedNarratorId = localStorage.getItem('purgatory_reels_narrator_v3') || 'suave_fem';
 let selectedVoiceURI = localStorage.getItem('purgatory_reels_voice') || '';
+let geminiApiKey = localStorage.getItem('purgatory_gemini_api_key') || '';
+let selectedGeminiVoice = localStorage.getItem('purgatory_gemini_voice') || 'Achernar';
+let selectedGeminiModel = localStorage.getItem('purgatory_gemini_model') || 'gemini-3.8-flash-tts';
+const geminiAudioCache = new Map();
+let activeGeminiSource = null;
+let geminiVoiceGain = null;
+let geminiPlayStartedAt = 0;
+let geminiPlayDuration = 0;
 let customAudioEl = null;
 let customAudioSrcNode = null;
 let customAudioUrl = '';
+
+function isGeminiActive() {
+  return !!(geminiApiKey && geminiApiKey.trim().length > 10)
+    && document.getElementById('chkVoice').checked
+    && !customAudioEl;
+}
+
+function getGeminiCacheKey(text, voiceName, style, model) {
+  return `${model}|${voiceName}|${style}|${text}`;
+}
+
+function updateGeminiUI() {
+  const badge = document.getElementById('geminiBadge');
+  const clearBtn = document.getElementById('btnClearGeminiKey');
+  const status = document.getElementById('geminiStatus');
+  if (geminiApiKey && geminiApiKey.trim().length > 10) {
+    badge.textContent = `✨ Ativo • Voz ${selectedGeminiVoice} (áudio direto no vídeo)`;
+    badge.classList.add('on');
+    clearBtn.style.display = 'inline-flex';
+    status.innerHTML = `<strong>Modo Estúdio Gemini ativo!</strong> Voz atual: <strong>${selectedGeminiVoice}</strong>. Ao gravar, a voz de estúdio + beat saem automaticamente dentro do vídeo MP4/WebM sem precisar compartilhar tela.`;
+  } else {
+    badge.textContent = 'Desativado • usando voz do navegador';
+    badge.classList.remove('on');
+    clearBtn.style.display = 'none';
+    status.innerHTML = 'Ative com sua chave do Google AI Studio para liberar <strong>30 vozes reais suaves e naturais em qualquer navegador</strong> — e o áudio da voz sai gravado automaticamente no vídeo MP4/WebM em 1 clique!';
+  }
+}
+
+function wrapPcm16ToWav(pcmBytes, sampleRate) {
+  const numChannels = 1;
+  const bitsPerSample = 16;
+  const byteRate = sampleRate * numChannels * (bitsPerSample / 8);
+  const blockAlign = numChannels * (bitsPerSample / 8);
+  const dataSize = pcmBytes.byteLength;
+  const buffer = new ArrayBuffer(44 + dataSize);
+  const view = new DataView(buffer);
+  const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+  writeStr(0, 'RIFF');
+  view.setUint32(4, 36 + dataSize, true);
+  writeStr(8, 'WAVE');
+  writeStr(12, 'fmt ');
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);
+  view.setUint16(22, numChannels, true);
+  view.setUint32(24, sampleRate, true);
+  view.setUint32(28, byteRate, true);
+  view.setUint16(32, blockAlign, true);
+  view.setUint16(34, bitsPerSample, true);
+  writeStr(36, 'data');
+  view.setUint32(40, dataSize, true);
+  new Uint8Array(buffer, 44).set(pcmBytes);
+  return buffer;
+}
+
+function extractGeminiAudioBlock(json) {
+  const blocks = [];
+  if (json && Array.isArray(json.steps)) {
+    for (const st of json.steps) {
+      if (st && st.type === 'model_output' && Array.isArray(st.content)) {
+        for (const c of st.content) {
+          if (c && c.type === 'audio' && c.data) blocks.push(c);
+        }
+      }
+    }
+  }
+  if (!blocks.length && json && Array.isArray(json.outputs)) {
+    for (const o of json.outputs) {
+      if (o && o.type === 'audio' && o.data) blocks.push(o);
+    }
+  }
+  return blocks.length ? blocks[blocks.length - 1] : null;
+}
+
+async function fetchGeminiSpeechBuffer(text, voiceName, style) {
+  const model = selectedGeminiModel || 'gemini-3.8-flash-tts';
+  const key = getGeminiCacheKey(text, voiceName, style || '', model);
+  if (geminiAudioCache.has(key)) return geminiAudioCache.get(key);
+
+  await ensureAudio();
+  const payload = {
+    model,
+    input: [{
+      type: 'user_input',
+      content: [{
+        type: 'text',
+        text,
+        annotations: [{
+          type: 'speech_metadata',
+          style: style || 'soft, warm, natural Brazilian Portuguese narrator'
+        }]
+      }]
+    }],
+    response_format: { type: 'audio' },
+    generation_config: {
+      speech_config: [{ voice: voiceName }]
+    }
+  };
+
+  const resp = await fetch('https://generativelanguage.googleapis.com/v1beta/interactions', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-goog-api-key': geminiApiKey.trim()
+    },
+    body: JSON.stringify(payload)
+  });
+
+  if (!resp.ok) {
+    let errText = '';
+    try { errText = await resp.text(); } catch (e) {}
+    throw new Error(`Gemini TTS (${resp.status}): ${errText.slice(0, 180)}`);
+  }
+
+  const json = await resp.json();
+  const audioBlock = extractGeminiAudioBlock(json);
+  if (!audioBlock || !audioBlock.data) {
+    throw new Error('Resposta do Gemini TTS sem bloco de áudio.');
+  }
+
+  const rawBin = atob(audioBlock.data);
+  const bytes = new Uint8Array(rawBin.length);
+  for (let i = 0; i < rawBin.length; i++) bytes[i] = rawBin.charCodeAt(i);
+
+  const isRiff = bytes.length >= 4 && bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x46;
+  const wavArrayBuffer = isRiff ? bytes.buffer.slice(0) : wrapPcm16ToWav(bytes, 24000);
+  const decoded = await audioCtx.decodeAudioData(wavArrayBuffer);
+  geminiAudioCache.set(key, decoded);
+  return decoded;
+}
+
+function stopGeminiAudio() {
+  if (activeGeminiSource) {
+    try { activeGeminiSource.onended = null; activeGeminiSource.stop(); activeGeminiSource.disconnect(); } catch (e) {}
+    activeGeminiSource = null;
+  }
+  geminiPlayDuration = 0;
+  geminiPlayStartedAt = 0;
+}
+
+async function playGeminiBuffer(audioBuffer, token, onComplete) {
+  await ensureAudio();
+  if (token !== speechToken) return;
+  stopGeminiAudio();
+  if (!geminiVoiceGain) {
+    geminiVoiceGain = audioCtx.createGain();
+    geminiVoiceGain.gain.value = 1.15;
+    geminiVoiceGain.connect(audioCtx.destination);
+    geminiVoiceGain.connect(audioDest);
+  }
+  const src = audioCtx.createBufferSource();
+  src.buffer = audioBuffer;
+  src.connect(geminiVoiceGain);
+  activeGeminiSource = src;
+  geminiPlayStartedAt = audioCtx.currentTime;
+  geminiPlayDuration = Math.max(0.1, audioBuffer.duration);
+  speechActive = true;
+  src.onended = () => {
+    if (activeGeminiSource === src) activeGeminiSource = null;
+    if (token !== speechToken) return;
+    speechActive = false;
+    sceneSpeechProgress = 1;
+    if (onComplete) onComplete();
+  };
+  src.start(0);
+}
+
+async function prepareAllGeminiScenes() {
+  if (!isGeminiActive()) return true;
+  const n = getCurrentNarrator();
+  const voiceName = selectedGeminiVoice || n.geminiVoice || 'Achernar';
+  const style = n.geminiStyle || 'soft, warm, natural Brazilian Portuguese narrator';
+  const statusEl = document.getElementById('statusBox');
+  const gStatus = document.getElementById('geminiStatus');
+
+  let completed = 0;
+  const total = SCENES.length;
+  const queue = SCENES.map((sc, i) => ({ i, text: getSceneVoiceText(i) }));
+
+  statusEl.innerHTML = `<strong>✨ Gerando voz de estúdio (${voiceName})...</strong> preparando cenas 0/${total} para reprodução e download sem cortes.`;
+  gStatus.textContent = `Gerando áudio de estúdio (${voiceName}): 0/${total} cenas...`;
+
+  const concurrency = 2;
+  let cursor = 0;
+  async function worker() {
+    while (cursor < queue.length) {
+      const item = queue[cursor++];
+      await fetchGeminiSpeechBuffer(item.text, voiceName, style);
+      completed++;
+      statusEl.innerHTML = `<strong>✨ Gerando voz de estúdio (${voiceName})...</strong> ${completed}/${total} cenas prontas.`;
+      gStatus.textContent = `Áudio de estúdio (${voiceName}): ${completed}/${total} cenas prontas!`;
+    }
+  }
+  await Promise.all(Array.from({ length: concurrency }, worker));
+  updateSceneListMeta();
+  drawFrame();
+  return true;
+}
 
 const MALE_VOICE_RE = /Antonio|Daniel|Humberto|Fabio|Fábio|Julio|Júlio|Nicolau|Valerio|Valério|Donato|Luciano|Tiago|Paulo|Ricardo|Felipe|Male|Masculin/i;
 const FEMALE_VOICE_RE = /Francisca|Thalita|Maria|Giovanna|Brenda|Elza|Leila|Leticia|Letícia|Manuela|Yara|Helena|Raquel|Luciana|Female|Feminin/i;
@@ -677,8 +1018,17 @@ function getSceneVoiceText(idx) {
 function estimateSceneDuration(sc, idx) {
   const sceneIdx = typeof idx === 'number' ? idx : SCENES.indexOf(sc);
   const voiceText = getSceneVoiceText(sceneIdx >= 0 ? sceneIdx : 0) || sc.voice;
+  if (isGeminiActive()) {
+    const n = getCurrentNarrator();
+    const voiceName = selectedGeminiVoice || n.geminiVoice || 'Achernar';
+    const key = getGeminiCacheKey(voiceText, voiceName, n.geminiStyle || '', selectedGeminiModel || 'gemini-3.8-flash-tts');
+    const cached = geminiAudioCache.get(key);
+    if (cached && cached.duration) {
+      return Math.max(sc.minVisual, cached.duration + SPEECH_END_HOLD);
+    }
+  }
   const rate = parseFloat(document.getElementById('voiceRate').value) || 0.98;
-  const usingAutoSpeech = document.getElementById('chkVoice').checked && !customAudioEl && !!window.speechSynthesis;
+  const usingAutoSpeech = document.getElementById('chkVoice').checked && !customAudioEl && (isGeminiActive() || !!window.speechSynthesis);
   if (!usingAutoSpeech || !document.getElementById('chkWaitSpeech').checked) {
     return sc.fallbackDuration;
   }
@@ -802,6 +1152,7 @@ function clearSpeechTimers() {
 function stopSpeech() {
   speechToken++;
   clearSpeechTimers();
+  stopGeminiAudio();
   activeUtterance = null;
   speechActive = false;
   if (window.speechSynthesis) {
@@ -906,16 +1257,53 @@ function speakTextSequential(text, opts) {
 function speakScene(idx) {
   const sc = SCENES[idx];
   sceneSpeechProgress = 0;
-  if (!sc || customAudioEl || !document.getElementById('chkVoice').checked || !window.speechSynthesis) {
+  const text = getSceneVoiceText(idx);
+  if (!sc || customAudioEl || !document.getElementById('chkVoice').checked || (!isGeminiActive() && !window.speechSynthesis)) {
     stopSpeech();
     sceneSpeechDone = true;
     speechDoneAt = sceneElapsed;
     sceneSpeechProgress = 1;
     return;
   }
+
+  if (isGeminiActive()) {
+    stopSpeech();
+    const token = ++speechToken;
+    const n = getCurrentNarrator();
+    const voiceName = selectedGeminiVoice || n.geminiVoice || 'Achernar';
+    const style = n.geminiStyle || 'soft, warm, natural Brazilian Portuguese narrator';
+    sceneSpeechDone = false;
+    speechDoneAt = 0;
+    fetchGeminiSpeechBuffer(text, voiceName, style)
+      .then(buf => {
+        if (token !== speechToken || currentSceneIdx !== idx || !isPlaying) return;
+        return playGeminiBuffer(buf, token, () => {
+          if (currentSceneIdx === idx) {
+            sceneSpeechDone = true;
+            speechDoneAt = sceneElapsed;
+            sceneSpeechProgress = 1;
+          }
+        });
+      })
+      .catch(err => {
+        if (token !== speechToken) return;
+        document.getElementById('geminiStatus').textContent = `Aviso Gemini TTS (${err.message}). Usando voz do navegador como reserva.`;
+        speakTextSequential(text, {
+          onComplete: () => {
+            if (currentSceneIdx === idx) {
+              sceneSpeechDone = true;
+              speechDoneAt = sceneElapsed;
+              sceneSpeechProgress = 1;
+            }
+          }
+        });
+      });
+    return;
+  }
+
   sceneSpeechDone = false;
   speechDoneAt = 0;
-  speakTextSequential(getSceneVoiceText(idx), {
+  speakTextSequential(text, {
     onComplete: () => {
       if (currentSceneIdx === idx) {
         sceneSpeechDone = true;
@@ -934,6 +1322,14 @@ function selectNarrator(id, playPreview, forceVoicePick) {
   document.querySelectorAll('.narrator-card').forEach(card => {
     card.classList.toggle('active', card.dataset.id === n.id);
   });
+
+  if (forceVoicePick && n.geminiVoice) {
+    selectedGeminiVoice = n.geminiVoice;
+    const gSel = document.getElementById('geminiVoiceSelect');
+    if (gSel) gSel.value = selectedGeminiVoice;
+    try { localStorage.setItem('purgatory_gemini_voice', selectedGeminiVoice); } catch (e) {}
+    updateGeminiUI();
+  }
 
   const hasValidSaved = selectedVoiceURI && availableVoices.some(v => v.voiceURI === selectedVoiceURI);
   if (forceVoicePick || !hasValidSaved) {
@@ -959,6 +1355,20 @@ function selectNarrator(id, playPreview, forceVoicePick) {
   if (playPreview) {
     if (isPlaying) {
       speakScene(currentSceneIdx);
+    } else if (isGeminiActive()) {
+      stopSpeech();
+      const token = ++speechToken;
+      const voiceName = selectedGeminiVoice || n.geminiVoice || 'Achernar';
+      document.getElementById('geminiStatus').textContent = `✨ Gerando prévia na voz ${voiceName}...`;
+      fetchGeminiSpeechBuffer(n.sample, voiceName, n.geminiStyle)
+        .then(buf => {
+          updateGeminiUI();
+          return playGeminiBuffer(buf, token);
+        })
+        .catch(err => {
+          document.getElementById('geminiStatus').textContent = `Erro Gemini TTS: ${err.message}`;
+          speakTextSequential(n.sample);
+        });
     } else {
       speakTextSequential(n.sample);
     }
@@ -1004,9 +1414,12 @@ function wrapLines(text, maxW, font) {
 
 function getCurrentSceneProgressRatio() {
   const sc = SCENES[currentSceneIdx];
-  const est = estimateSceneDuration(sc);
-  const usingSync = document.getElementById('chkVoice').checked && document.getElementById('chkWaitSpeech').checked && !customAudioEl && !!window.speechSynthesis;
+  const est = estimateSceneDuration(sc, currentSceneIdx);
+  const usingSync = document.getElementById('chkVoice').checked && document.getElementById('chkWaitSpeech').checked && !customAudioEl && (isGeminiActive() || !!window.speechSynthesis);
   if (!usingSync) return Math.min(1, sceneElapsed / sc.fallbackDuration);
+  if (activeGeminiSource && geminiPlayDuration > 0 && audioCtx) {
+    sceneSpeechProgress = Math.min(0.99, Math.max(0, (audioCtx.currentTime - geminiPlayStartedAt) / geminiPlayDuration));
+  }
   if (sceneSpeechDone) {
     const hold = currentSceneIdx === SCENES.length - 1 ? FINAL_END_HOLD : SPEECH_END_HOLD;
     const minDone = Math.max(sc.minVisual, speechDoneAt + hold);
@@ -1657,7 +2070,7 @@ function shouldAdvanceScene() {
   const usingSync = document.getElementById('chkVoice').checked
     && document.getElementById('chkWaitSpeech').checked
     && !customAudioEl
-    && !!window.speechSynthesis;
+    && (isGeminiActive() || !!window.speechSynthesis);
 
   if (!usingSync) {
     return sceneElapsed >= sc.fallbackDuration;
@@ -1691,17 +2104,24 @@ function loop(ts) {
   rafId = requestAnimationFrame(loop);
 }
 
-function startPlayback() {
+async function startPlayback(skipGeminiPreload) {
   if (currentSceneIdx >= SCENES.length - 1 && shouldAdvanceScene()) {
     currentSceneIdx = 0;
     sceneElapsed = 0;
     animTime = 0;
   }
+  if (!skipGeminiPreload && isGeminiActive()) {
+    try {
+      await prepareAllGeminiScenes();
+    } catch (err) {
+      document.getElementById('geminiStatus').textContent = `Erro Gemini TTS (${err.message}). Reproduzindo com voz do navegador.`;
+    }
+  }
+  await ensureAudio();
   isPlaying = true;
   lastTs = 0;
   startBeat();
   if (customAudioEl) {
-    ensureAudio();
     try {
       const targetAudioTime = getElapsedBeforeScene(currentSceneIdx) + sceneElapsed;
       customAudioEl.currentTime = Math.min(targetAudioTime, customAudioEl.duration || targetAudioTime);
@@ -1770,7 +2190,20 @@ async function startRecording() {
   recordedChunks = [];
 
   let capturedNarratorAudio = false;
+  let usedGeminiStudioAudio = false;
+
+  if (isGeminiActive()) {
+    try {
+      await prepareAllGeminiScenes();
+      usedGeminiStudioAudio = true;
+      setBeatToRecorder(true);
+    } catch (err) {
+      document.getElementById('geminiStatus').textContent = `Falha no Gemini TTS (${err.message}). Continuando com áudio do navegador.`;
+    }
+  }
+
   const wantNarratorCapture = !customAudioEl
+    && !usedGeminiStudioAudio
     && document.getElementById('chkVoice').checked
     && document.getElementById('chkCaptureNarrator').checked
     && navigator.mediaDevices
@@ -1869,20 +2302,23 @@ async function startRecording() {
 
     let audioSummary = 'com trilha beat streetwear';
     if (customAudioEl) audioSummary = 'com seu áudio próprio + trilha beat';
+    else if (usedGeminiStudioAudio) audioSummary = `com voz de estúdio Gemini (${selectedGeminiVoice}) + trilha beat gravados direto no arquivo`;
     else if (capturedNarratorAudio) audioSummary = 'com voz do narrador + trilha beat';
     else if (document.getElementById('chkMic').checked) audioSummary = 'com voz do microfone + trilha beat';
-    else if (document.getElementById('chkVoice').checked) audioSummary = 'com trilha beat (para gravar também a voz do narrador, marque "Compartilhar áudio" na janela do navegador)';
+    else if (document.getElementById('chkVoice').checked) audioSummary = 'com trilha beat (para gravar também a voz do narrador, ative a chave Gemini acima ou marque "Compartilhar áudio" na janela do navegador)';
 
     document.getElementById('statusBox').innerHTML = `<strong>✅ Vídeo baixado!</strong> Arquivo <code>${fileName}</code> salvo em 1080×1920 (9:16) ${audioSummary}.`;
   };
 
   document.getElementById('recBadge').classList.add('show');
   document.getElementById('btnRecord').disabled = true;
-  document.getElementById('statusBox').textContent = capturedNarratorAudio
+  document.getElementById('statusBox').textContent = usedGeminiStudioAudio
+    ? `🔴 Gravando Reels 1080×1920 com voz de estúdio Gemini (${selectedGeminiVoice}) + trilha beat...`
+    : capturedNarratorAudio
     ? '🔴 Gravando Reels 1080×1920 com voz do narrador + trilha beat... mantenha esta aba aberta até concluir todas as cenas.'
     : '🔴 Gravando Reels 1080×1920 com trilha beat... mantenha esta aba aberta até finalizar o download automático.';
 
-  startPlayback();
+  await startPlayback(true);
   recorder.start(250);
 }
 
@@ -1997,7 +2433,69 @@ document.getElementById('chkVoice').addEventListener('change', e => {
 
 document.getElementById('btnTestVoice').onclick = () => {
   const n = getCurrentNarrator();
-  speakTextSequential(n.sample);
+  if (isGeminiActive()) {
+    stopSpeech();
+    const token = ++speechToken;
+    const voiceName = selectedGeminiVoice || n.geminiVoice || 'Achernar';
+    document.getElementById('geminiStatus').textContent = `✨ Gerando teste na voz ${voiceName}...`;
+    fetchGeminiSpeechBuffer(n.sample, voiceName, n.geminiStyle)
+      .then(buf => { updateGeminiUI(); return playGeminiBuffer(buf, token); })
+      .catch(err => {
+        document.getElementById('geminiStatus').textContent = `Erro Gemini TTS: ${err.message}`;
+        speakTextSequential(n.sample);
+      });
+  } else {
+    speakTextSequential(n.sample);
+  }
+};
+
+// Inicializacao controles Gemini Studio TTS (30 vozes)
+const geminiVoiceSelect = document.getElementById('geminiVoiceSelect');
+geminiVoiceSelect.innerHTML = GEMINI_STUDIO_VOICES.map(v => `<option value="${v.id}">${v.label}</option>`).join('');
+geminiVoiceSelect.value = GEMINI_STUDIO_VOICES.some(v => v.id === selectedGeminiVoice) ? selectedGeminiVoice : 'Achernar';
+document.getElementById('geminiModelSelect').value = selectedGeminiModel;
+document.getElementById('geminiApiKey').value = geminiApiKey;
+updateGeminiUI();
+
+document.getElementById('btnSaveGeminiKey').onclick = () => {
+  const val = (document.getElementById('geminiApiKey').value || '').trim();
+  if (!val) return;
+  geminiApiKey = val;
+  try { localStorage.setItem('purgatory_gemini_api_key', geminiApiKey); } catch (e) {}
+  updateGeminiUI();
+  document.getElementById('btnTestVoice').click();
+};
+
+document.getElementById('btnClearGeminiKey').onclick = () => {
+  geminiApiKey = '';
+  document.getElementById('geminiApiKey').value = '';
+  try { localStorage.removeItem('purgatory_gemini_api_key'); } catch (e) {}
+  updateGeminiUI();
+};
+
+geminiVoiceSelect.addEventListener('change', e => {
+  selectedGeminiVoice = e.target.value;
+  try { localStorage.setItem('purgatory_gemini_voice', selectedGeminiVoice); } catch (err) {}
+  updateGeminiUI();
+  if (isGeminiActive()) document.getElementById('btnTestVoice').click();
+});
+
+document.getElementById('geminiModelSelect').addEventListener('change', e => {
+  selectedGeminiModel = e.target.value;
+  try { localStorage.setItem('purgatory_gemini_model', selectedGeminiModel); } catch (err) {}
+});
+
+document.getElementById('btnPreloadGemini').onclick = async () => {
+  if (!isGeminiActive()) {
+    document.getElementById('geminiStatus').innerHTML = 'Cole sua chave do Google AI Studio acima e clique em <strong>💾 Ativar</strong> primeiro.';
+    return;
+  }
+  try {
+    await prepareAllGeminiScenes();
+    document.getElementById('statusBox').innerHTML = `<strong>✅ 7 cenas prontas na voz ${selectedGeminiVoice}!</strong> Agora clique em <strong>▶ Reproduzir</strong> ou <strong>⬇ Gravar e Baixar Vídeo (com Áudio)</strong>.`;
+  } catch (err) {
+    document.getElementById('geminiStatus').textContent = `Erro ao gerar vozes: ${err.message}`;
+  }
 };
 
 document.getElementById('customVoiceFile').addEventListener('change', e => {
