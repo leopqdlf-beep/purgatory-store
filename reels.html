@@ -45,6 +45,17 @@ canvas#reelCanvas{width:100%;height:100%;display:block}
 .scene-item strong{display:block;font-size:11px;text-transform:uppercase;letter-spacing:1px;color:#ff7e52;margin-bottom:3px}
 .scene-item p{margin:0;font-size:12px;color:#d6cfc7;line-height:1.45}
 .status-box{font-size:12px;color:#b8afa7;background:#0b0b0b;border-left:3px solid var(--red);padding:10px 12px;line-height:1.5}
+.voice-box{background:#0e0d0d;border:1px solid #302522;padding:14px;display:flex;flex-direction:column;gap:11px}
+.voice-box h3{font-family:Impact,'Arial Narrow',sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:1px;font-size:17px;margin:0;color:#f5f2ed}
+.voice-box h3 span{color:var(--red)}
+.voice-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.voice-row select{flex:1;min-width:200px;background:#070707;border:1px solid #3c302c;color:#f5f2ed;padding:9px 10px;font:inherit;font-size:12px}
+.voice-sliders{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.voice-slider label{display:flex;justify-content:space-between;font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#b8afa7;margin-bottom:5px;font-weight:bold}
+.voice-slider input[type="range"]{width:100%;accent-color:var(--red);cursor:pointer}
+.voice-presets{display:flex;gap:6px;flex-wrap:wrap}
+.preset-btn{background:#181413;border:1px solid #3c2f2b;color:#dfd7cf;padding:6px 10px;font-size:10px;text-transform:uppercase;letter-spacing:.9px;font-weight:bold;cursor:pointer}
+.preset-btn:hover,.preset-btn.active{border-color:var(--red);background:rgba(237,43,24,.18);color:#fff}
 .back-link{color:#cfc7bf;text-decoration:none;font-size:11px;text-transform:uppercase;letter-spacing:1.2px;border:1px solid #3f322e;padding:8px 12px}
 .back-link:hover{border-color:var(--red);color:#fff}
 @media(max-width:780px){.layout{grid-template-columns:1fr}.phone-frame{width:min(320px,90vw)}}
@@ -78,8 +89,37 @@ canvas#reelCanvas{width:100%;height:100%;display:block}
 </div>
 
 <div class="toggles">
-<label><input type="checkbox" id="chkVoice" checked> Narração automática (Português BR)</label>
+<label><input type="checkbox" id="chkVoice" checked> Narração automática</label>
 <label><input type="checkbox" id="chkBeat" checked> Trilha beat streetwear</label>
+<label><input type="checkbox" id="chkMic"> Gravar minha voz (microfone) ao baixar</label>
+</div>
+
+<div class="voice-box">
+<h3>Escolher <span>Narrador / Voz</span></h3>
+<div class="voice-row">
+<select id="voiceSelect"><option value="">Carregando vozes disponíveis...</option></select>
+<button type="button" class="btn" id="btnTestVoice" style="padding:9px 13px">🔊 Testar voz</button>
+</div>
+<div class="voice-presets">
+<button type="button" class="preset-btn active" data-preset="trailer">🔥 Grave / Trailer</button>
+<button type="button" class="preset-btn" data-preset="natural">🎙 Natural</button>
+<button type="button" class="preset-btn" data-preset="fast">⚡ Dinâmico Reels</button>
+</div>
+<div class="voice-sliders">
+<div class="voice-slider">
+<label><span>Velocidade</span><span id="rateVal">1.05x</span></label>
+<input type="range" id="voiceRate" min="0.75" max="1.4" step="0.05" value="1.05">
+</div>
+<div class="voice-slider">
+<label><span>Tom (Grave ↔ Agudo)</span><span id="pitchVal">0.85</span></label>
+<input type="range" id="voicePitch" min="0.55" max="1.35" step="0.05" value="0.85">
+</div>
+</div>
+<div class="voice-row" style="border-top:1px solid #261e1c;padding-top:10px">
+<label class="btn" style="padding:8px 12px;cursor:pointer">🎧 Usar áudio próprio (.mp3/.wav)<input type="file" id="customVoiceFile" accept="audio/*" style="display:none"></label>
+<button type="button" class="btn" id="btnClearCustomAudio" style="padding:8px 12px;display:none">✕ Remover áudio</button>
+<span id="customAudioName" style="font-size:11px;color:#6be8a5"></span>
+</div>
 </div>
 
 <div class="progress-wrap">
@@ -297,29 +337,73 @@ function stopBeat() {
   if (beatTimer) { clearInterval(beatTimer); beatTimer = null; }
 }
 
-function pickPtVoice() {
-  if (!window.speechSynthesis) return null;
-  const voices = speechSynthesis.getVoices();
-  return voices.find(v => /pt-BR/i.test(v.lang) && /Antonio|Francisca|Google|Luciana|Daniel/i.test(v.name))
-    || voices.find(v => /pt-BR/i.test(v.lang))
-    || voices.find(v => /^pt/i.test(v.lang))
-    || null;
+let availableVoices = [];
+let selectedVoiceURI = localStorage.getItem('purgatory_reels_voice') || '';
+let customAudioEl = null;
+let customAudioSrcNode = null;
+let customAudioUrl = '';
+
+function populateVoices() {
+  if (!window.speechSynthesis) return;
+  const all = speechSynthesis.getVoices() || [];
+  const ptBR = all.filter(v => /pt[-_]BR/i.test(v.lang));
+  const ptOther = all.filter(v => /^pt/i.test(v.lang) && !/pt[-_]BR/i.test(v.lang));
+  const others = all.filter(v => !/^pt/i.test(v.lang));
+  availableVoices = [...ptBR, ...ptOther, ...others];
+
+  const sel = document.getElementById('voiceSelect');
+  if (!availableVoices.length) {
+    sel.innerHTML = '<option value="">Nenhuma voz encontrada neste navegador</option>';
+    return;
+  }
+
+  let html = '';
+  if (ptBR.length) {
+    html += '<optgroup label="🇧🇷 Português (Brasil)">' + ptBR.map(v => `<option value="${v.voiceURI.replace(/"/g,'&quot;')}">${v.name} (${v.lang})</option>`).join('') + '</optgroup>';
+  }
+  if (ptOther.length) {
+    html += '<optgroup label="🇵🇹 Português (Outros)">' + ptOther.map(v => `<option value="${v.voiceURI.replace(/"/g,'&quot;')}">${v.name} (${v.lang})</option>`).join('') + '</optgroup>';
+  }
+  if (others.length) {
+    html += '<optgroup label="Outras vozes do sistema">' + others.slice(0, 30).map(v => `<option value="${v.voiceURI.replace(/"/g,'&quot;')}">${v.name} (${v.lang})</option>`).join('') + '</optgroup>';
+  }
+  sel.innerHTML = html;
+
+  if (selectedVoiceURI && availableVoices.some(v => v.voiceURI === selectedVoiceURI)) {
+    sel.value = selectedVoiceURI;
+  } else {
+    const preferred = ptBR.find(v => /Antonio|Daniel|Google|Francisca|Thalita|Humberto|Fabio/i.test(v.name)) || ptBR[0] || availableVoices[0];
+    if (preferred) {
+      selectedVoiceURI = preferred.voiceURI;
+      sel.value = selectedVoiceURI;
+    }
+  }
+}
+
+function getSelectedVoice() {
+  if (!availableVoices.length) populateVoices();
+  return availableVoices.find(v => v.voiceURI === selectedVoiceURI) || availableVoices[0] || null;
+}
+
+function speakText(text) {
+  if (!window.speechSynthesis) return;
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    const v = getSelectedVoice();
+    if (v) { u.voice = v; u.lang = v.lang || 'pt-BR'; } else u.lang = 'pt-BR';
+    u.rate = parseFloat(document.getElementById('voiceRate').value) || 1.05;
+    u.pitch = parseFloat(document.getElementById('voicePitch').value) || 0.85;
+    speechSynthesis.speak(u);
+  } catch (e) {}
 }
 
 function speakScene(idx) {
+  if (customAudioEl) return;
   if (!document.getElementById('chkVoice').checked || !window.speechSynthesis) return;
   const sc = SCENES[idx];
   if (!sc) return;
-  try {
-    speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(sc.voice);
-    u.lang = 'pt-BR';
-    const v = pickPtVoice();
-    if (v) u.voice = v;
-    u.rate = 1.07;
-    u.pitch = 0.96;
-    speechSynthesis.speak(u);
-  } catch (e) {}
+  speakText(sc.voice);
 }
 
 function stopSpeech() {
@@ -1016,6 +1100,13 @@ function startPlayback() {
   lastTs = 0;
   lastSpokenScene = -1;
   startBeat();
+  if (customAudioEl) {
+    ensureAudio();
+    try {
+      customAudioEl.currentTime = Math.min(currentTime, customAudioEl.duration || currentTime);
+      customAudioEl.play().catch(() => {});
+    } catch (e) {}
+  }
   rafId = requestAnimationFrame(loop);
 }
 
@@ -1024,12 +1115,17 @@ function stopPlayback() {
   if (rafId) cancelAnimationFrame(rafId);
   stopBeat();
   stopSpeech();
+  if (customAudioEl) {
+    try { customAudioEl.pause(); } catch (e) {}
+  }
 }
 
 let recorder = null;
 let recordedChunks = [];
+let micStream = null;
+let micSourceNode = null;
 
-function startRecording() {
+async function startRecording() {
   if (!window.MediaRecorder || !canvas.captureStream) {
     document.getElementById('statusBox').textContent = 'Seu navegador não suporta gravação direta. Use Chrome ou Edge no computador para baixar o arquivo de vídeo.';
     return;
@@ -1038,6 +1134,17 @@ function startRecording() {
   ensureAudio();
   currentTime = 0;
   recordedChunks = [];
+
+  if (document.getElementById('chkMic').checked && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+    try {
+      micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      micSourceNode = audioCtx.createMediaStreamSource(micStream);
+      micSourceNode.connect(audioDest);
+    } catch (err) {
+      document.getElementById('statusBox').textContent = 'Não foi possível acessar o microfone. Gravando com a trilha beat...';
+    }
+  }
+
   isRecording = true;
 
   const videoStream = canvas.captureStream(30);
@@ -1055,6 +1162,8 @@ function startRecording() {
   recorder = new MediaRecorder(combined, { mimeType: mime, videoBitsPerSecond: 6000000 });
   recorder.ondataavailable = e => { if (e.data && e.data.size > 0) recordedChunks.push(e.data); };
   recorder.onstop = () => {
+    if (micSourceNode) { try { micSourceNode.disconnect(); } catch (e) {} micSourceNode = null; }
+    if (micStream) { micStream.getTracks().forEach(tr => tr.stop()); micStream = null; }
     const blob = new Blob(recordedChunks, { type: 'video/webm' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -1066,7 +1175,7 @@ function startRecording() {
     setTimeout(() => URL.revokeObjectURL(url), 4000);
     document.getElementById('recBadge').classList.remove('show');
     document.getElementById('btnRecord').disabled = false;
-    document.getElementById('statusBox').innerHTML = '<strong>✅ Vídeo baixado!</strong> Arquivo <code>PURGATORY_Reels_Apresentacao.webm</code> salvo em 1080×1920 (9:16) com a trilha beat e legendas. Obs.: a narração sintetizada do sistema toca ao vivo durante a reprodução; no Instagram Reels ou CapCut você pode manter as legendas + beat ou gravar sua própria voz usando o roteiro abaixo.';
+    document.getElementById('statusBox').innerHTML = '<strong>✅ Vídeo baixado!</strong> Arquivo <code>PURGATORY_Reels_Apresentacao.webm</code> salvo em 1080×1920 (9:16)' + (customAudioEl ? ' com seu áudio de narração + trilha beat!' : ' com trilha beat e legendas.');
   };
 
   document.getElementById('recBadge').classList.add('show');
@@ -1108,7 +1217,72 @@ document.getElementById('progressBar').onclick = e => {
   drawFrame(currentTime);
 };
 
-if (window.speechSynthesis) speechSynthesis.onvoiceschanged = () => {};
+document.getElementById('voiceSelect').addEventListener('change', e => {
+  selectedVoiceURI = e.target.value;
+  try { localStorage.setItem('purgatory_reels_voice', selectedVoiceURI); } catch (err) {}
+});
+
+document.getElementById('voiceRate').addEventListener('input', e => {
+  document.getElementById('rateVal').textContent = `${parseFloat(e.target.value).toFixed(2)}x`;
+});
+document.getElementById('voicePitch').addEventListener('input', e => {
+  document.getElementById('pitchVal').textContent = parseFloat(e.target.value).toFixed(2);
+});
+
+document.querySelectorAll('.preset-btn').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const p = btn.dataset.preset;
+    const r = document.getElementById('voiceRate');
+    const pt = document.getElementById('voicePitch');
+    if (p === 'trailer') { r.value = '1.00'; pt.value = '0.75'; }
+    else if (p === 'natural') { r.value = '1.05'; pt.value = '1.00'; }
+    else { r.value = '1.20'; pt.value = '1.05'; }
+    document.getElementById('rateVal').textContent = `${parseFloat(r.value).toFixed(2)}x`;
+    document.getElementById('pitchVal').textContent = parseFloat(pt.value).toFixed(2);
+    speakText('Purgatory. Vista sua rebeldia.');
+  };
+});
+
+document.getElementById('btnTestVoice').onclick = () => {
+  speakText('Conheça o novo site da Purgatory. Streetwear com sistema completo para vender e atender com atitude.');
+};
+
+document.getElementById('customVoiceFile').addEventListener('change', e => {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  ensureAudio();
+  if (customAudioEl) { try { customAudioEl.pause(); } catch (err) {} }
+  if (customAudioUrl) URL.revokeObjectURL(customAudioUrl);
+  customAudioUrl = URL.createObjectURL(file);
+  customAudioEl = new Audio(customAudioUrl);
+  customAudioEl.crossOrigin = 'anonymous';
+  customAudioSrcNode = audioCtx.createMediaElementSource(customAudioEl);
+  const voiceGain = audioCtx.createGain();
+  voiceGain.gain.value = 1.0;
+  customAudioSrcNode.connect(voiceGain);
+  voiceGain.connect(audioCtx.destination);
+  voiceGain.connect(audioDest);
+  document.getElementById('customAudioName').textContent = `Áudio ativo: ${file.name}`;
+  document.getElementById('btnClearCustomAudio').style.display = 'inline-flex';
+  document.getElementById('statusBox').innerHTML = `<strong>🎧 Áudio próprio carregado!</strong> Ao reproduzir ou gravar, sua narração (<code>${file.name}</code>) será mixada junto com o vídeo 9:16 e a trilha beat.`;
+});
+
+document.getElementById('btnClearCustomAudio').onclick = () => {
+  if (customAudioEl) { try { customAudioEl.pause(); } catch (err) {} customAudioEl = null; }
+  if (customAudioSrcNode) { try { customAudioSrcNode.disconnect(); } catch (err) {} customAudioSrcNode = null; }
+  if (customAudioUrl) { URL.revokeObjectURL(customAudioUrl); customAudioUrl = ''; }
+  document.getElementById('customVoiceFile').value = '';
+  document.getElementById('customAudioName').textContent = '';
+  document.getElementById('btnClearCustomAudio').style.display = 'none';
+};
+
+if (window.speechSynthesis) {
+  speechSynthesis.onvoiceschanged = populateVoices;
+  populateVoices();
+  setTimeout(populateVoices, 400);
+}
 drawFrame(0);
 </script>
 </body>
