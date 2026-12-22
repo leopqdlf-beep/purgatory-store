@@ -2457,14 +2457,34 @@ document.getElementById('geminiModelSelect').value = selectedGeminiModel;
 document.getElementById('geminiApiKey').value = geminiApiKey;
 updateGeminiUI();
 
-document.getElementById('btnSaveGeminiKey').onclick = () => {
-  const val = (document.getElementById('geminiApiKey').value || '').trim();
-  if (!val) return;
+function activateGeminiKey() {
+  const input = document.getElementById('geminiApiKey');
+  const val = (input.value || '').trim().replace(/^["']|["']$/g, '');
+  const gStatus = document.getElementById('geminiStatus');
+  if (!val) {
+    input.focus();
+    input.style.borderColor = '#ff4d25';
+    gStatus.innerHTML = '<strong style="color:#ff8a62">⚠️ Campo vazio:</strong> primeiro clique em <strong>Pegar chave grátis ↗</strong>, crie/copie sua chave (começa com <code>AIza...</code>), cole no campo acima e clique em <strong>💾 Ativar</strong>.';
+    return;
+  }
+  if (val.length < 15) {
+    input.focus();
+    input.style.borderColor = '#ff4d25';
+    gStatus.innerHTML = '<strong style="color:#ff8a62">⚠️ Chave muito curta:</strong> verifique se você copiou a chave completa do Google AI Studio (geralmente começa com <code>AIza...</code>).';
+    return;
+  }
+  input.style.borderColor = '#25d366';
   geminiApiKey = val;
+  input.value = val;
   try { localStorage.setItem('purgatory_gemini_api_key', geminiApiKey); } catch (e) {}
   updateGeminiUI();
   document.getElementById('btnTestVoice').click();
-};
+}
+
+document.getElementById('btnSaveGeminiKey').onclick = activateGeminiKey;
+document.getElementById('geminiApiKey').addEventListener('keydown', e => {
+  if (e.key === 'Enter') { e.preventDefault(); activateGeminiKey(); }
+});
 
 document.getElementById('btnClearGeminiKey').onclick = () => {
   geminiApiKey = '';
