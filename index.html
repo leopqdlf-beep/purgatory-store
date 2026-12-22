@@ -156,9 +156,49 @@ body.admin-auth .admin-bar{display:block}
 .adm-stat strong{display:block;font-family:Impact,'Arial Narrow',sans-serif;font-size:28px;font-weight:400;margin-top:4px;color:#fff}
 .adm-help{font-size:11px;color:#9a9088;line-height:1.5;margin-top:4px}
 .adm-logo-prev{max-height:90px;max-width:220px;object-fit:contain;background:#090909;border:1px solid #302623;padding:8px;display:block;margin-bottom:10px}
+/* Botao flutuante WhatsApp */
+.wa-float{position:fixed;right:22px;bottom:22px;z-index:35;display:inline-flex;align-items:center;gap:10px;background:#111;border:1px solid #25d366;color:#f5f2ed;padding:12px 16px;border-radius:999px;box-shadow:0 10px 28px rgba(0,0,0,.6),0 0 18px rgba(37,211,102,.22);font-size:11px;text-transform:uppercase;letter-spacing:1.2px;font-weight:bold;transition:.2s}
+.wa-float:hover{transform:translateY(-3px);background:#25d366;color:#08160d;box-shadow:0 12px 30px rgba(37,211,102,.35)}
+.wa-float svg{width:20px;height:20px;fill:#25d366;flex-shrink:0;transition:.2s}
+.wa-float:hover svg{fill:#08160d}
+/* Modal de Checkout & Pagamento */
+.pay-modal{width:min(980px,100%);max-height:min(92dvh,860px);background:#0f0f0f;border:1px solid #3c2924;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.85)}
+.pay-body{flex:1;overflow:auto;padding:22px;display:grid;grid-template-columns:1.15fr .85fr;gap:20px;align-items:start}
+.pay-methods{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+.pay-method{background:#151414;border:1px solid #362c29;color:#cfc7bf;padding:12px 10px;text-align:left;transition:.2s;display:flex;flex-direction:column;gap:4px}
+.pay-method:hover{border-color:#ff5a24;color:#fff}
+.pay-method.active{border-color:var(--red);background:rgba(237,43,24,.14);color:#fff;box-shadow:inset 0 2px 0 var(--red)}
+.pay-method strong{font-size:11px;text-transform:uppercase;letter-spacing:1px}
+.pay-method small{font-size:10px;color:#a59c94}
+.pay-method.active small{color:#ffd0c7}
+.pay-box{background:#141313;border:1px solid #2e2522;padding:16px;margin-bottom:14px}
+.pay-box h4{font-family:Impact,'Arial Narrow',sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:1px;font-size:19px;margin:0 0 12px}
+.pay-box h4 span{color:var(--red)}
+.pay-summary-list{display:grid;gap:10px;max-height:240px;overflow:auto;margin-bottom:14px;padding-right:4px}
+.pay-item{display:grid;grid-template-columns:46px 1fr auto;gap:10px;align-items:center;border-bottom:1px solid #26201e;padding-bottom:10px}
+.pay-item-thumb{width:46px;height:46px;background:#211613;display:grid;place-items:center;color:#ff6030;font-family:Impact,sans-serif;font-size:16px;overflow:hidden}
+.pay-item-thumb img{width:100%;height:100%;object-fit:cover}
+.pay-item strong{display:block;font-size:11px;text-transform:uppercase}
+.pay-item small{color:#9f958d;font-size:11px}
+.pay-line{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#c9c1b9;padding:5px 0}
+.pay-line.green{color:#6be8a5}
+.pay-line.total-row{border-top:1px solid #352925;margin-top:8px;padding-top:12px;font-size:16px;font-weight:bold;color:#fff}
+.pay-coupon-row{display:flex;gap:6px;margin:10px 0 12px}
+.pay-coupon-row input{flex:1;background:#0b0b0b;border:1px solid #382e2b;color:#f5f2ed;padding:8px 10px;font-size:12px;text-transform:uppercase}
+.pix-card{background:#0b0b0b;border:1px solid #2e4a3a;padding:18px;text-align:center}
+.pix-qr-wrap{width:210px;height:210px;margin:12px auto;background:#fff;padding:10px;display:grid;place-items:center;border:2px solid #25d366}
+.pix-qr-wrap img{width:100%;height:100%;object-fit:contain;display:block}
+.pix-code{width:100%;background:#141414;border:1px solid #342c29;color:#dfd7cf;padding:9px;font-family:Consolas,monospace;font-size:11px;word-break:break-all;margin:10px 0;text-align:left;max-height:76px;overflow:auto}
+.btn.wa-btn{background:#25d366;color:#07170d;box-shadow:4px 4px 0 #0f5c2c}
+.btn.wa-btn:hover{background:#34e477;transform:translateY(-2px)}
+.pay-ship-opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.pay-ship-opt{background:#0b0b0b;border:1px solid #362c29;padding:10px;text-align:left;color:#cfc7bf;font-size:11px}
+.pay-ship-opt.active{border-color:var(--red);background:rgba(237,43,24,.12);color:#fff}
+.pay-ship-opt strong{display:block;text-transform:uppercase;letter-spacing:.8px;margin-bottom:3px}
+.order-row{background:#151414;border:1px solid #2c2422;padding:13px;display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap;margin-bottom:10px}
 @keyframes heroLogoMotion{0%,100%{translate:0 0;scale:1;rotate:-1deg}50%{translate:0 -10px;scale:1.025;rotate:1deg}}@media(prefers-reduced-motion:reduce){.hero-logo{animation:none}}
-@media(max-width:900px){.products{grid-template-columns:repeat(2,1fr)}.hero{grid-template-columns:1fr .8fr;min-height:550px}.herotext{padding-left:28px}.heroart{min-height:350px}.links{gap:15px}.productart{height:260px}.adm-grid,.adm-grid-3,.adm-editor-split{grid-template-columns:1fr}.adm-stat-row{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:650px){.nav{padding:14px 17px}.links{display:none}.menuBtn{display:block}.brand{font-size:25px}.hero{display:block;min-height:670px}.herotext{padding:70px 24px 20px}.heroart{min-height:300px}.hero-logo{width:min(100%,520px)}.flames{font-size:45px;top:0}.section{padding:60px 17px}.sectionhead{display:block}.sectionhead p{margin-top:12px}.products{gap:9px}.productart{height:210px}.productart svg{height:175px;width:170px}.productinfo{padding:12px}.productinfo h3{font-size:11px}.manifestoin{grid-template-columns:1fr;padding:60px 20px;gap:30px}.manifesto-mark{grid-row:1}.benefits{grid-template-columns:1fr}.benefit{padding:19px}.foot{padding:30px 18px}.footlinks{flex-wrap:wrap}.sectionhead p{max-width:100%}.adm-modal{padding:8px}.adm-panel{height:94dvh}.adm-body{padding:14px}.adm-prod-row{grid-template-columns:52px 1fr}.adm-row-actions{grid-column:1 / -1;justify-content:flex-start}}
+@media(max-width:900px){.products{grid-template-columns:repeat(2,1fr)}.hero{grid-template-columns:1fr .8fr;min-height:550px}.herotext{padding-left:28px}.heroart{min-height:350px}.links{gap:15px}.productart{height:260px}.adm-grid,.adm-grid-3,.adm-editor-split,.pay-body{grid-template-columns:1fr}.adm-stat-row{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:650px){.nav{padding:14px 17px}.links{display:none}.menuBtn{display:block}.brand{font-size:25px}.hero{display:block;min-height:670px}.herotext{padding:70px 24px 20px}.heroart{min-height:300px}.hero-logo{width:min(100%,520px)}.flames{font-size:45px;top:0}.section{padding:60px 17px}.sectionhead{display:block}.sectionhead p{margin-top:12px}.products{gap:9px}.productart{height:210px}.productart svg{height:175px;width:170px}.productinfo{padding:12px}.productinfo h3{font-size:11px}.manifestoin{grid-template-columns:1fr;padding:60px 20px;gap:30px}.manifesto-mark{grid-row:1}.benefits{grid-template-columns:1fr}.benefit{padding:19px}.foot{padding:30px 18px}.footlinks{flex-wrap:wrap}.sectionhead p{max-width:100%}.adm-modal{padding:8px}.adm-panel{height:94dvh}.adm-body,.pay-body{padding:14px}.adm-prod-row{grid-template-columns:52px 1fr}.adm-row-actions{grid-column:1 / -1;justify-content:flex-start}.pay-methods,.pay-ship-opts{grid-template-columns:1fr}.wa-float{right:14px;bottom:14px;padding:11px 13px}.wa-float span{display:none}}
 </style>
 </head>
 <body>
@@ -187,10 +227,112 @@ body.admin-auth .admin-bar{display:block}
 </section>
 <section class="manifesto" id="manifesto"><div class="manifestoin"><div><div class="eyebrow" id="manEyebrow">Mais que roupa. Uma atitude.</div><h2 id="manTitle">Nas sombras.<br><span>Em chamas.</span></h2><p id="manDesc">A PURGATORY nasce para quem não se encaixa em rótulos. Uma estética que mistura a energia do underground, o peso do gótico e a liberdade do streetwear. Vista sua verdade. Faça barulho sem pedir licença.</p><a href="#colecao" class="btn primary" id="manCta">Explorar peças ↗</a></div><div class="manifesto-mark" id="manMark">PURGATORY</div></div></section>
 </main>
-<footer id="contato"><div class="foot"><div><a class="brand" href="#inicio" id="footBrand">PURGA<span>TORY</span></a><p><span id="footTagline">Streetwear com atitude.</span><br>© <span id="year"></span> <span id="footCopyBrand">PURGATORY</span>. Todos os direitos reservados.</p></div><div class="footlinks"><a href="#colecao">Coleção</a><a href="#manifesto">Sobre</a><a href="mailto:contato@purgatory.com.br" id="footEmail">E-mail</a><a href="#inicio">Voltar ao topo ↑</a><button type="button" class="foot-admin-btn" id="openAdminFoot">Admin</button></div></div></footer>
+<footer id="contato"><div class="foot"><div><a class="brand" href="#inicio" id="footBrand">PURGA<span>TORY</span></a><p><span id="footTagline">Streetwear com atitude.</span><br>© <span id="year"></span> <span id="footCopyBrand">PURGATORY</span>. Todos os direitos reservados.</p></div><div class="footlinks"><a href="#colecao">Coleção</a><a href="#manifesto">Sobre</a><a href="https://wa.me/5521993371206" target="_blank" rel="noopener" id="footWhatsapp">WhatsApp</a><a href="mailto:contato@purgatory.com.br" id="footEmail">E-mail</a><a href="#inicio">Voltar ao topo ↑</a><button type="button" class="foot-admin-btn" id="openAdminFoot">Admin</button></div></div></footer>
+<a class="wa-float" id="waFloatBtn" href="https://wa.me/5521993371206" target="_blank" rel="noopener" aria-label="Falar no WhatsApp"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16.04 3C8.86 3 3.04 8.82 3.04 16c0 2.29.6 4.53 1.74 6.5L3 29l6.67-1.75A12.94 12.94 0 0 0 16.04 29c7.18 0 13-5.82 13-13S23.22 3 16.04 3zm7.58 18.39c-.32.9-1.88 1.72-2.6 1.82-.67.1-1.52.14-2.45-.15-.57-.18-1.3-.42-2.24-.83-3.95-1.71-6.52-5.71-6.72-5.98-.19-.26-1.6-2.13-1.6-4.07 0-1.93 1.01-2.88 1.37-3.28.36-.39.79-.49 1.05-.49.26 0 .53.01.76.02.24.01.57-.09.89.68.32.78 1.11 2.71 1.21 2.91.1.2.16.43.03.69-.13.26-.2.43-.39.66-.2.23-.41.51-.59.69-.2.2-.4.41-.17.81.23.39 1.02 1.68 2.19 2.72 1.51 1.35 2.78 1.77 3.18 1.97.39.2.62.17.85-.1.23-.26.98-1.15 1.25-1.54.26-.39.52-.33.88-.2.36.13 2.3 1.08 2.69 1.28.39.2.66.29.76.46.09.16.09.95-.23 1.85z"/></svg><span>WhatsApp</span></a>
 <div class="overlay" id="overlay"></div>
-<aside class="cart" id="cart" aria-label="Sacola de compras"><div class="carthead"><h3>Sua sacola</h3><button class="close" id="closeCart">Fechar ✕</button></div><div class="cartitems" id="cartItems"></div><div class="cartfoot"><div class="total"><span>Subtotal</span><span id="subtotal">R$ 0,00</span></div><button class="btn primary" id="checkout">Finalizar pedido ↗</button><p id="checkoutNote" style="color:#8e837b;font-size:10px;line-height:1.5">Prévia demonstrativa: configure meios de pagamento, frete e atendimento antes de vender.</p></div></aside>
+<aside class="cart" id="cart" aria-label="Sacola de compras"><div class="carthead"><h3>Sua sacola</h3><button class="close" id="closeCart">Fechar ✕</button></div><div class="cartitems" id="cartItems"></div><div class="cartfoot"><div class="total"><span>Subtotal</span><span id="subtotal">R$ 0,00</span></div><button class="btn primary" id="checkout">Finalizar e Pagar ↗</button><p id="checkoutNote" style="color:#8e837b;font-size:10px;line-height:1.5">Pagamento via Pix (QR Code), Cartão ou confirmação direta pelo WhatsApp +55 21 99337-1206.</p></div></aside>
 <div class="notice" id="notice">Adicionado à sacola!</div>
+
+<!-- Modal de Checkout & Pagamento -->
+<div class="adm-modal" id="checkoutModal" role="dialog" aria-modal="true" aria-labelledby="checkoutHeading">
+<div class="pay-modal">
+<div class="adm-top">
+<div><h3 id="checkoutHeading">Finalizar <span>Pedido</span></h3></div>
+<button type="button" class="close" id="closeCheckout">Fechar ✕</button>
+</div>
+<div class="pay-body" id="checkoutStepForm">
+<div>
+<div class="pay-box">
+<h4>1. Seus <span>Dados</span></h4>
+<div class="adm-grid">
+<div class="adm-field"><label for="ckName">Nome completo *</label><input type="text" id="ckName" required placeholder="Seu nome"></div>
+<div class="adm-field"><label for="ckPhone">WhatsApp / Telefone *</label><input type="text" id="ckPhone" required placeholder="(21) 99999-9999"></div>
+</div>
+<div class="pay-ship-opts">
+<button type="button" class="pay-ship-opt active" data-ship="delivery" id="shipDeliveryBtn"><strong>Entrega no endereço</strong><span id="shipDeliveryLabel">Frete a calcular</span></button>
+<button type="button" class="pay-ship-opt" data-ship="pickup" id="shipPickupBtn"><strong>Retirar / Combinar</strong><span>Sem taxa de frete</span></button>
+</div>
+<div id="ckAddressBlock">
+<div class="adm-grid-3">
+<div class="adm-field"><label for="ckCep">CEP</label><input type="text" id="ckCep" maxlength="9" placeholder="00000-000"></div>
+<div class="adm-field" style="grid-column:span 2"><label for="ckStreet">Rua e número *</label><input type="text" id="ckStreet" placeholder="Rua, nº e complemento"></div>
+</div>
+<div class="adm-grid-3">
+<div class="adm-field"><label for="ckDistrict">Bairro</label><input type="text" id="ckDistrict" placeholder="Bairro"></div>
+<div class="adm-field"><label for="ckCity">Cidade</label><input type="text" id="ckCity" placeholder="Rio de Janeiro"></div>
+<div class="adm-field"><label for="ckState">UF</label><input type="text" id="ckState" maxlength="2" placeholder="RJ"></div>
+</div>
+</div>
+<div class="adm-field" style="margin-bottom:0"><label for="ckNotes">Observações (opcional)</label><input type="text" id="ckNotes" placeholder="Ponto de referência, horário de entrega..."></div>
+</div>
+
+<div class="pay-box" style="margin-bottom:0">
+<h4>2. Forma de <span>Pagamento</span></h4>
+<div class="pay-methods">
+<button type="button" class="pay-method active" data-method="pix"><strong>⚡ Pix</strong><small id="pmPixSub">Aprovação imediata</small></button>
+<button type="button" class="pay-method" data-method="card"><strong>💳 Cartão</strong><small id="pmCardSub">Até 3x sem juros</small></button>
+<button type="button" class="pay-method" data-method="whatsapp"><strong>💬 WhatsApp</strong><small>Combinar direto</small></button>
+</div>
+<div id="pmDetailsPix" class="adm-help" style="background:#0f1913;border:1px solid #224231;padding:12px;color:#c7ebd5">Ao confirmar, geramos o <strong>QR Code Pix</strong> e o código <strong>Copia e Cola</strong> com o valor exato do pedido. Depois basta enviar o comprovante no WhatsApp da PURGATORY.</div>
+<div id="pmDetailsCard" style="display:none">
+<div class="adm-field"><label for="ckInstallments">Parcelamento desejado</label><select id="ckInstallments"></select></div>
+<p class="adm-help" id="ckCardInfo">Você poderá pagar pelo link seguro ou receber o link de pagamento no WhatsApp.</p>
+</div>
+<div id="pmDetailsWa" class="adm-help" style="display:none;background:#141414;border:1px solid #302724;padding:12px">Seu pedido completo será enviado para o WhatsApp oficial da loja para combinar pagamento e entrega.</div>
+<div class="adm-err" id="ckErr"></div>
+</div>
+</div>
+
+<div class="pay-box" style="position:sticky;top:0;margin-bottom:0">
+<h4>Resumo da <span>Sacola</span></h4>
+<div class="pay-summary-list" id="ckItemsList"></div>
+<div class="pay-coupon-row">
+<input type="text" id="ckCouponInput" placeholder="Cupom de desconto">
+<button type="button" class="adm-btn" id="btnApplyCoupon">Aplicar</button>
+</div>
+<div id="ckCouponMsg" class="adm-help" style="margin-bottom:10px"></div>
+<div class="pay-line"><span>Subtotal</span><span id="ckSubtotal">R$ 0,00</span></div>
+<div class="pay-line green" id="ckCouponLine" style="display:none"><span>Desconto cupom</span><span id="ckCouponVal">-R$ 0,00</span></div>
+<div class="pay-line green" id="ckPixDiscLine" style="display:none"><span id="ckPixDiscLabel">Desconto Pix</span><span id="ckPixDiscVal">-R$ 0,00</span></div>
+<div class="pay-line"><span>Entrega</span><span id="ckShipVal">A combinar</span></div>
+<div class="pay-line total-row"><span>Total</span><span id="ckTotal">R$ 0,00</span></div>
+<button type="button" class="btn primary" id="btnConfirmCheckout" style="width:100%;margin-top:14px">Gerar pagamento ↗</button>
+<p class="adm-help" style="text-align:center;margin-top:10px">Atendimento oficial: <strong id="ckWaDisplay">+55 21 99337-1206</strong></p>
+</div>
+</div>
+
+<div id="checkoutStepDone" style="display:none;overflow:auto;padding:22px;flex:1">
+<div style="max-width:600px;margin:auto">
+<div class="pay-box" style="text-align:center">
+<div class="eyebrow" style="margin-bottom:6px">Pedido registrado</div>
+<h4 style="font-size:28px;margin-bottom:6px">Pedido <span id="doneOrderId">#PRG-0000</span></h4>
+<p class="adm-sub" id="doneOrderMeta" style="margin-bottom:14px"></p>
+
+<div id="donePixBox" class="pix-card" style="display:none">
+<strong style="display:block;font-size:13px;text-transform:uppercase;letter-spacing:1px;color:#6be8a5">Pague com Pix — QR Code ou Copia e Cola</strong>
+<p class="adm-help" id="donePixKeyInfo"></p>
+<div class="pix-qr-wrap"><img id="donePixQr" alt="QR Code Pix"></div>
+<div class="pix-code" id="donePixCode"></div>
+<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px">
+<button type="button" class="adm-btn primary" id="btnCopyPix">Copiar código Pix</button>
+</div>
+</div>
+
+<div id="doneCardBox" class="pay-box" style="display:none;background:#0b0b0b;margin-top:12px">
+<strong style="display:block;font-size:13px;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px">Pagamento no Cartão</strong>
+<p class="adm-sub" id="doneCardDesc" style="margin-bottom:12px"></p>
+<a id="doneCardLinkBtn" href="#" target="_blank" rel="noopener" class="btn primary" style="display:none;margin-bottom:10px">Abrir link de pagamento com Cartão ↗</a>
+</div>
+
+<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px">
+<a id="doneWaBtn" href="#" target="_blank" rel="noopener" class="btn wa-btn">Enviar pedido / comprovante no WhatsApp ↗</a>
+<button type="button" class="adm-btn" id="btnDoneClose">Voltar para a loja</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
 
 <!-- Modal de Login Administrativo -->
 <div class="adm-modal" id="loginModal" role="dialog" aria-modal="true" aria-labelledby="loginHeading">
@@ -223,6 +365,7 @@ body.admin-auth .admin-bar{display:block}
 </div>
 <div class="adm-tabs" role="tablist">
 <button type="button" class="adm-tab active" data-tab="products">Produtos &amp; Categorias</button>
+<button type="button" class="adm-tab" data-tab="payments">Pagamentos &amp; Pedidos</button>
 <button type="button" class="adm-tab" data-tab="site">Editor do Site</button>
 <button type="button" class="adm-tab" data-tab="publish">Publicar &amp; Backup</button>
 <button type="button" class="adm-tab" data-tab="security">Acesso &amp; Segurança</button>
@@ -320,6 +463,68 @@ body.admin-auth .admin-bar{display:block}
 <div id="prodLivePreview"></div>
 </div>
 </div>
+</div>
+</section>
+
+<!-- ABA PAGAMENTOS & PEDIDOS -->
+<section class="adm-section" id="tab-payments">
+<form id="paymentForm">
+<div class="adm-grid">
+<div class="adm-card">
+<h4>WhatsApp <span>Oficial</span></h4>
+<div class="adm-field"><label for="payWhatsapp">Número WhatsApp (com DDI + DDD)</label><input type="text" id="payWhatsapp" placeholder="5521993371206"></div>
+<div class="adm-field"><label for="payWaGreeting">Mensagem inicial do botão flutuante</label><input type="text" id="payWaGreeting" placeholder="Olá PURGATORY! Vim pelo site e quero tirar uma dúvida."></div>
+<label class="adm-check"><input type="checkbox" id="payShowWaFloat" checked> Exibir botão flutuante de WhatsApp no site</label>
+</div>
+<div class="adm-card">
+<h4>Configuração do <span>Pix</span></h4>
+<div class="adm-field"><label for="payPixKey">Chave Pix (Telefone, CPF/CNPJ, E-mail ou Aleatória)</label><input type="text" id="payPixKey" placeholder="+5521993371206"></div>
+<div class="adm-grid">
+<div class="adm-field"><label for="payPixName">Nome do recebedor (até 25 letras)</label><input type="text" id="payPixName" maxlength="25" placeholder="PURGATORY STREETWEAR"></div>
+<div class="adm-field"><label for="payPixCity">Cidade (até 15 letras)</label><input type="text" id="payPixCity" maxlength="15" placeholder="RIO DE JANEIRO"></div>
+</div>
+<div class="adm-field" style="margin-bottom:0"><label for="payPixDiscount">Desconto à vista no Pix (%)</label><input type="number" id="payPixDiscount" min="0" max="50" step="1" placeholder="5"></div>
+</div>
+</div>
+
+<div class="adm-grid">
+<div class="adm-card">
+<h4>Cartão de Crédito &amp; <span>Link de Pagamento</span></h4>
+<div class="adm-field"><label for="payMaxInstallments">Máximo de parcelas sem juros</label><input type="number" id="payMaxInstallments" min="1" max="12" step="1" placeholder="3"></div>
+<div class="adm-field" style="margin-bottom:0"><label for="payCardLink">Link externo de pagamento (opcional — Mercado Pago, InfinitePay, Stripe, PagBank)</label><input type="url" id="payCardLink" placeholder="https://link.mercadopago.com.br/..."></div>
+<span class="adm-help">Se deixar vazio, o cliente escolhe as parcelas e envia o pedido no WhatsApp para receber o link de cobrança.</span>
+</div>
+<div class="adm-card">
+<h4>Entrega &amp; <span>Frete</span></h4>
+<div class="adm-grid">
+<div class="adm-field"><label for="payShipFee">Frete fixo (R$ — deixe 0 para "A combinar")</label><input type="number" id="payShipFee" min="0" step="0.01" placeholder="0"></div>
+<div class="adm-field"><label for="payFreeShipMin">Frete grátis acima de (R$ — 0 desativa)</label><input type="number" id="payFreeShipMin" min="0" step="0.01" placeholder="250"></div>
+</div>
+<span class="adm-help">O cliente também pode escolher "Retirar / Combinar no WhatsApp" sem custo de entrega.</span>
+</div>
+</div>
+
+<div class="adm-card">
+<h4>Cupons de <span>Desconto</span></h4>
+<div class="adm-cat-chips" id="admCouponChips"></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<input type="text" id="newCouponCode" placeholder="Código (ex: PURGATORY10)" style="flex:1;min-width:160px;background:#0b0b0b;border:1px solid #382e2b;color:#f5f2ed;padding:9px 12px;font-size:12px;text-transform:uppercase">
+<input type="number" id="newCouponPct" min="1" max="90" placeholder="% OFF (ex: 10)" style="width:130px;background:#0b0b0b;border:1px solid #382e2b;color:#f5f2ed;padding:9px 12px;font-size:12px">
+<button type="button" class="adm-btn primary" id="btnAddCoupon">+ Adicionar cupom</button>
+</div>
+</div>
+
+<div style="display:flex;justify-content:flex-end;margin-bottom:20px">
+<button type="submit" class="btn primary">Salvar configurações de pagamento ✓</button>
+</div>
+</form>
+
+<div class="adm-card">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+<h4 style="margin:0">Pedidos <span>Recentes</span> (neste navegador)</h4>
+<button type="button" class="adm-btn danger" id="btnClearOrders">Limpar histórico</button>
+</div>
+<div id="admOrdersList"></div>
 </div>
 </section>
 
@@ -459,16 +664,23 @@ body.admin-auth .admin-bar{display:block}
 </div>
 </div>
 <script type="application/json" id="purgatory-store-data">
-{"version":1,"updatedAt":0,"admin":{"user":"admin","passHash":"6a32ad6c72269458c1c5a01abb0feb3b8333b69c3ce5d625e9fb67d3a1417eda","isDefaultPass":true,"showTopBtn":true},"site":{"brand1":"PURGA","brand2":"TORY","pageTitle":"PURGATORY — Streetwear","colorRed":"#ed2b18","colorOrange":"#ff6a1a","colorBg":"#090909","heroLogo":"","heroKicker":"Streetwear • Drop 001","heroTitle1":"Vista sua","heroTitle2":"rebeldia.","heroDesc":"Não é sobre seguir tendências. É sobre vestir aquilo que você é. Peças com atitude, identidade e fogo próprio.","heroCta1":"Comprar coleção","heroCta2":"Conheça a marca","ticker":"PURGATORY ✦ BUILT DIFFERENT ✦ STREETWEAR WITH ATTITUDE ✦","colEyebrow":"Drop 001 / peças selecionadas","colTitle":"Escolha seu uniforme.","colDesc":"Uma primeira seleção de peças para apresentar o universo PURGATORY.","benefits":[{"icon":"✦","title":"Identidade própria","desc":"Design com personalidade para sair do comum."},{"icon":"✦","title":"Feito para durar","desc":"Peças pensadas para acompanhar sua rotina."},{"icon":"✦","title":"Drop limitado","desc":"Lançamentos em pequenas coleções e novas ideias."}],"manEyebrow":"Mais que roupa. Uma atitude.","manTitle1":"Nas sombras.","manTitle2":"Em chamas.","manDesc":"A PURGATORY nasce para quem não se encaixa em rótulos. Uma estética que mistura a energia do underground, o peso do gótico e a liberdade do streetwear. Vista sua verdade. Faça barulho sem pedir licença.","manCta":"Explorar peças ↗","manMark":"PURGATORY","email":"contato@purgatory.com.br","whatsapp":"","footTagline":"Streetwear com atitude.","checkoutNote":"Prévia demonstrativa: configure meios de pagamento, frete e atendimento antes de vender."},"categories":[{"id":"camiseta","label":"Camisetas"},{"id":"moletom","label":"Moletons"},{"id":"acessorio","label":"Acessórios"}],"products":[{"id":1,"name":"T-shirt Inferno","type":"camiseta","desc":"Preta • Estampa frontal","price":89.9,"oldPrice":null,"installments":"ou 3x sem juros*","tag":"Mais vendido","sizes":["P","M","G","GG"],"status":"active","art":"tee","mark":"P","accent":"#e8321c","image":""},{"id":2,"name":"T-shirt Afterlife","type":"camiseta","desc":"Preta • Arte nas costas","price":99.9,"oldPrice":null,"installments":"ou 3x sem juros*","tag":"Drop 001","sizes":["P","M","G","GG"],"status":"active","art":"tee2","mark":"✦","accent":"#e8321c","image":""},{"id":3,"name":"Hoodie Purgatory","type":"moletom","desc":"Preto • Modelagem ampla","price":189.9,"oldPrice":null,"installments":"ou 3x sem juros*","tag":"Novo","sizes":["P","M","G","GG"],"status":"active","art":"hood","mark":"P","accent":"#ff4825","image":""},{"id":4,"name":"Hoodie Hellfire","type":"moletom","desc":"Preto • Detalhes vermelhos","price":219.9,"oldPrice":null,"installments":"ou 3x sem juros*","tag":"Edição limitada","sizes":["P","M","G","GG"],"status":"active","art":"hood2","mark":"🔥","accent":"#ff4825","image":""},{"id":5,"name":"Boné Underground","type":"acessorio","desc":"Preto • Aba curva","price":79.9,"oldPrice":null,"installments":"ou 3x sem juros*","tag":"","sizes":[],"status":"active","art":"cap","mark":"P","accent":"#e8321c","image":""},{"id":6,"name":"T-shirt No Rules","type":"camiseta","desc":"Preta • Estampa exclusiva","price":94.9,"oldPrice":null,"installments":"ou 3x sem juros*","tag":"","sizes":["P","M","G","GG"],"status":"active","art":"tee3","mark":"NR","accent":"#e8321c","image":""},{"id":7,"name":"Shoulder Bag","type":"acessorio","desc":"Preta • Uso diário","price":69.9,"oldPrice":null,"installments":"ou 3x sem juros*","tag":"","sizes":[],"status":"active","art":"bag","mark":"P","accent":"#e8321c","image":""},{"id":8,"name":"Hoodie Reborn","type":"moletom","desc":"Preto • Estampa flame","price":199.9,"oldPrice":null,"installments":"ou 3x sem juros*","tag":"","sizes":["P","M","G","GG"],"status":"active","art":"hood3","mark":"✦","accent":"#ff4825","image":""}]}
+{"version":2,"updatedAt":0,"admin":{"user":"admin","passHash":"6a32ad6c72269458c1c5a01abb0feb3b8333b69c3ce5d625e9fb67d3a1417eda","isDefaultPass":true,"showTopBtn":true},"site":{"brand1":"PURGA","brand2":"TORY","pageTitle":"PURGATORY — Streetwear","colorRed":"#ed2b18","colorOrange":"#ff6a1a","colorBg":"#090909","heroLogo":"","heroKicker":"Streetwear • Drop 001","heroTitle1":"Vista sua","heroTitle2":"rebeldia.","heroDesc":"Não é sobre seguir tendências. É sobre vestir aquilo que você é. Peças com atitude, identidade e fogo próprio.","heroCta1":"Comprar coleção","heroCta2":"Conheça a marca","ticker":"PURGATORY ✦ BUILT DIFFERENT ✦ STREETWEAR WITH ATTITUDE ✦","colEyebrow":"Drop 001 / peças selecionadas","colTitle":"Escolha seu uniforme.","colDesc":"Uma primeira seleção de peças para apresentar o universo PURGATORY.","benefits":[{"icon":"✦","title":"Identidade própria","desc":"Design com personalidade para sair do comum."},{"icon":"✦","title":"Feito para durar","desc":"Peças pensadas para acompanhar sua rotina."},{"icon":"✦","title":"Drop limitado","desc":"Lançamentos em pequenas coleções e novas ideias."}],"manEyebrow":"Mais que roupa. Uma atitude.","manTitle1":"Nas sombras.","manTitle2":"Em chamas.","manDesc":"A PURGATORY nasce para quem não se encaixa em rótulos. Uma estética que mistura a energia do underground, o peso do gótico e a liberdade do streetwear. Vista sua verdade. Faça barulho sem pedir licença.","manCta":"Explorar peças ↗","manMark":"PURGATORY","email":"contato@purgatory.com.br","whatsapp":"5521993371206","footTagline":"Streetwear com atitude.","checkoutNote":"Pagamento via Pix (QR Code), Cartão ou confirmação direta pelo WhatsApp +55 21 99337-1206."},"payment":{"showWaFloat":true,"waGreeting":"Olá PURGATORY! Vim pelo site e quero falar sobre os produtos.","pixKey":"+5521993371206","pixName":"PURGATORY STREETWEAR","pixCity":"RIO DE JANEIRO","pixDiscount":5,"maxInstallments":3,"cardLink":"","shipFee":0,"freeShipMin":250,"coupons":[{"code":"PURGATORY10","pct":10}]},"categories":[{"id":"camiseta","label":"Camisetas"},{"id":"moletom","label":"Moletons"},{"id":"acessorio","label":"Acessórios"}],"products":[{"id":1,"name":"T-shirt Inferno","type":"camiseta","desc":"Preta • Estampa frontal","price":89.9,"oldPrice":null,"installments":"ou 3x sem juros*","tag":"Mais vendido","sizes":["P","M","G","GG"],"status":"active","art":"tee","mark":"P","accent":"#e8321c","image":""},{"id":2,"name":"T-shirt Afterlife","type":"camiseta","desc":"Preta • Arte nas costas","price":99.9,"oldPrice":null,"installments":"ou 3x sem juros*","tag":"Drop 001","sizes":["P","M","G","GG"],"status":"active","art":"tee2","mark":"✦","accent":"#e8321c","image":""},{"id":3,"name":"Hoodie Purgatory","type":"moletom","desc":"Preto • Modelagem ampla","price":189.9,"oldPrice":null,"installments":"ou 3x sem juros*","tag":"Novo","sizes":["P","M","G","GG"],"status":"active","art":"hood","mark":"P","accent":"#ff4825","image":""},{"id":4,"name":"Hoodie Hellfire","type":"moletom","desc":"Preto • Detalhes vermelhos","price":219.9,"oldPrice":null,"installments":"ou 3x sem juros*","tag":"Edição limitada","sizes":["P","M","G","GG"],"status":"active","art":"hood2","mark":"🔥","accent":"#ff4825","image":""},{"id":5,"name":"Boné Underground","type":"acessorio","desc":"Preto • Aba curva","price":79.9,"oldPrice":null,"installments":"ou 3x sem juros*","tag":"","sizes":[],"status":"active","art":"cap","mark":"P","accent":"#e8321c","image":""},{"id":6,"name":"T-shirt No Rules","type":"camiseta","desc":"Preta • Estampa exclusiva","price":94.9,"oldPrice":null,"installments":"ou 3x sem juros*","tag":"","sizes":["P","M","G","GG"],"status":"active","art":"tee3","mark":"NR","accent":"#e8321c","image":""},{"id":7,"name":"Shoulder Bag","type":"acessorio","desc":"Preta • Uso diário","price":69.9,"oldPrice":null,"installments":"ou 3x sem juros*","tag":"","sizes":[],"status":"active","art":"bag","mark":"P","accent":"#e8321c","image":""},{"id":8,"name":"Hoodie Reborn","type":"moletom","desc":"Preto • Estampa flame","price":199.9,"oldPrice":null,"installments":"ou 3x sem juros*","tag":"","sizes":["P","M","G","GG"],"status":"active","art":"hood3","mark":"✦","accent":"#ff4825","image":""}]}
 </script>
 <script>
 const STORAGE_KEY='purgatory_store_state_v1';
+const ORDERS_KEY='purgatory_orders_v1';
 const AUTH_SESSION_KEY='purgatory_admin_session_v1';
 const AUTH_LOCAL_KEY='purgatory_admin_local_v1';
 const PASS_SALT='purgatory-adm-v1:';
 const money=v=>Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const escHtml=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const deepClone=o=>JSON.parse(JSON.stringify(o));
+function formatPhoneBr(d){
+  const n=String(d||'').replace(/\D/g,'');
+  if(n.length===13&&n.startsWith('55'))return `+55 ${n.slice(2,4)} ${n.slice(4,9)}-${n.slice(9)}`;
+  if(n.length===12&&n.startsWith('55'))return `+55 ${n.slice(2,4)} ${n.slice(4,8)}-${n.slice(8)}`;
+  return n?`+${n}`:'';
+}
 
 // SHA-256 em JS puro para funcionar tambem via file:// (onde crypto.subtle pode nao estar disponivel)
 function sha256Hex(ascii){
@@ -525,11 +737,18 @@ const EMBEDDED_DATA=JSON.parse(document.getElementById('purgatory-store-data').t
 function mergeState(base,saved){
   if(!saved||typeof saved!=='object')return deepClone(base);
   const out=deepClone(base);
+  out.version=Math.max(base.version||1,saved.version||1);
   out.updatedAt=saved.updatedAt||0;
   if(saved.admin)out.admin=Object.assign({},out.admin,saved.admin);
   if(saved.site){
     out.site=Object.assign({},out.site,saved.site);
+    if(!out.site.whatsapp&&base.site.whatsapp)out.site.whatsapp=base.site.whatsapp;
+    if(out.site.checkoutNote&&out.site.checkoutNote.startsWith('Prévia demonstrativa'))out.site.checkoutNote=base.site.checkoutNote;
     if(Array.isArray(saved.site.benefits)&&saved.site.benefits.length)out.site.benefits=saved.site.benefits;
+  }
+  if(saved.payment){
+    out.payment=Object.assign({},out.payment,saved.payment);
+    if(!Array.isArray(out.payment.coupons))out.payment.coupons=deepClone(base.payment.coupons||[]);
   }
   if(Array.isArray(saved.categories)&&saved.categories.length)out.categories=saved.categories;
   if(Array.isArray(saved.products))out.products=saved.products;
@@ -638,6 +857,16 @@ function applySiteToDom(){
   document.getElementById('footTagline').textContent=s.footTagline||'';
   const emailEl=document.getElementById('footEmail');
   emailEl.href=`mailto:${s.email||'contato@purgatory.com.br'}`;
+  const waNum=(s.whatsapp||'').replace(/\D/g,'');
+  const waGreet=(state.payment&&state.payment.waGreeting)||'Olá PURGATORY! Vim pelo site e quero falar sobre os produtos.';
+  const waHref=waNum?`https://wa.me/${waNum}?text=${encodeURIComponent(waGreet)}`:'#contato';
+  const footWa=document.getElementById('footWhatsapp');
+  if(footWa){footWa.href=waHref;footWa.style.display=waNum?'':'none';}
+  const waFloat=document.getElementById('waFloatBtn');
+  if(waFloat){
+    waFloat.href=waHref;
+    waFloat.style.display=(waNum&&(!state.payment||state.payment.showWaFloat!==false))?'inline-flex':'none';
+  }
   document.getElementById('checkoutNote').textContent=s.checkoutNote||'';
   const topBtn=document.getElementById('openAdminTop');
   if(topBtn)topBtn.style.display=(state.admin.showTopBtn===false&&!isAdminAuth())?'none':'';
@@ -763,6 +992,7 @@ function openAdminPanel(tab){
   document.getElementById('adminModal').classList.add('open');
   switchAdminTab(tab||'products');
   renderAdminProducts();
+  populatePaymentForm();
   populateSiteForm();
   populateSecurityForm();
   updateStorageInfo();
@@ -777,6 +1007,7 @@ function switchAdminTab(tab){
   document.querySelectorAll('.adm-tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
   document.querySelectorAll('.adm-section').forEach(s=>s.classList.toggle('active',s.id===`tab-${tab}`));
   if(tab==='products')renderAdminProducts();
+  if(tab==='payments')populatePaymentForm();
   if(tab==='site')populateSiteForm();
   if(tab==='publish')updateStorageInfo();
   if(tab==='security')populateSecurityForm();
@@ -1127,13 +1358,13 @@ function exportPublishedHtml(){
   if(dataNode)dataNode.textContent='\n'+JSON.stringify(exp).replace(/</g,'\\u003c')+'\n';
   const cBody=clone.querySelector('body');
   if(cBody)cBody.classList.remove('admin-auth');
-  ['overlay','cart','loginModal','adminModal'].forEach(id=>{
+  ['overlay','cart','loginModal','adminModal','checkoutModal'].forEach(id=>{
     const el=clone.querySelector('#'+id);
     if(el)el.classList.remove('open');
   });
   const cNotice=clone.querySelector('#notice');
   if(cNotice)cNotice.classList.remove('show');
-  ['cartItems','admProdList','admCatChips','admStats','prodLivePreview','sfBenefitsContainer'].forEach(id=>{
+  ['cartItems','admProdList','admCatChips','admStats','prodLivePreview','sfBenefitsContainer','ckItemsList','admCouponChips','admOrdersList'].forEach(id=>{
     const el=clone.querySelector('#'+id);
     if(el)el.innerHTML='';
   });
@@ -1384,26 +1615,422 @@ document.getElementById('btnResetDefaults').onclick=()=>{
   showNotice('Conteúdo padrão restaurado.');
 };
 
-document.getElementById('checkout').onclick=()=>{
-  const keys=Object.keys(cart);
-  if(!keys.length){showNotice('Sua sacola está vazia.');return;}
-  const phone=(state.site.whatsapp||'').replace(/\D/g,'');
-  if(phone){
-    let total=0;
-    const lines=keys.map(k=>{
-      const [idStr,sz]=k.split('::');
-      const p=state.products.find(x=>x.id===Number(idStr));
-      if(!p)return null;
-      const qty=cart[k];
-      total+=Number(p.price)*qty;
-      return `• ${qty}x ${p.name}${sz?` (Tam. ${sz})`:''} — ${money(p.price*qty)}`;
-    }).filter(Boolean);
-    const brand=`${state.site.brand1}${state.site.brand2}`;
-    const text=`Olá ${brand}! Gostaria de finalizar meu pedido:\n\n${lines.join('\n')}\n\nTotal: ${money(total)}`;
-    window.open(`https://wa.me/${phone}?text=${encodeURIComponent(text)}`,'_blank','noopener');
-  }else{
-    alert('Configure o número de WhatsApp no Painel Admin (Editor do Site > Contato e Checkout) para receber pedidos diretamente, ou conecte seu meio de pagamento.');
+// ==================== CHECKOUT, PIX & PAGAMENTO ====================
+let ckMethod='pix';
+let ckShipMode='delivery';
+let ckAppliedCoupon=null;
+let lastGeneratedPix='';
+
+function emvField(id,val){
+  const s=String(val);
+  return id+String(s.length).padStart(2,'0')+s;
+}
+function cleanAscii(str,max){
+  return String(str||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9 ]/g,'').trim().toUpperCase().slice(0,max);
+}
+function crc16Ccitt(str){
+  let crc=0xFFFF;
+  for(let i=0;i<str.length;i++){
+    crc^=str.charCodeAt(i)<<8;
+    for(let j=0;j<8;j++){
+      if((crc&0x8000)!==0)crc=((crc<<1)^0x1021)&0xFFFF;
+      else crc=(crc<<1)&0xFFFF;
+    }
   }
+  return crc.toString(16).toUpperCase().padStart(4,'0');
+}
+function generatePixPayload({key,name,city,amount,txid}){
+  const cleanKey=String(key||'').trim();
+  const cleanName=cleanAscii(name||'PURGATORY',25)||'PURGATORY';
+  const cleanCity=cleanAscii(city||'RIO DE JANEIRO',15)||'RIO DE JANEIRO';
+  const cleanTx=String(txid||'PRG001').replace(/[^a-zA-Z0-9]/g,'').slice(0,25)||'***';
+  const merchantAcc=emvField('00','br.gov.bcb.pix')+emvField('01',cleanKey);
+  let payload=emvField('00','01')+emvField('26',merchantAcc)+emvField('52','0000')+emvField('53','986');
+  if(amount&&Number(amount)>0)payload+=emvField('54',Number(amount).toFixed(2));
+  payload+=emvField('58','BR')+emvField('59',cleanName)+emvField('60',cleanCity)+emvField('62',emvField('05',cleanTx))+'6304';
+  return payload+crc16Ccitt(payload);
+}
+
+function getCartEntries(){
+  const list=[];
+  Object.entries(cart).forEach(([key,qty])=>{
+    const [idStr,sz]=key.split('::');
+    const p=state.products.find(x=>x.id===Number(idStr));
+    if(p&&qty>0)list.push({key,p,sz:sz||'',qty});
+  });
+  return list;
+}
+
+function calcCheckoutTotals(){
+  const entries=getCartEntries();
+  const subtotal=entries.reduce((acc,it)=>acc+Number(it.p.price)*it.qty,0);
+  const pay=state.payment||{};
+  const couponPct=ckAppliedCoupon?Number(ckAppliedCoupon.pct||0):0;
+  const couponDisc=subtotal*(couponPct/100);
+  const afterCoupon=Math.max(0,subtotal-couponDisc);
+  const freeMin=Number(pay.freeShipMin||0);
+  const baseFee=Number(pay.shipFee||0);
+  let shipCost=0,shipLabel='A combinar';
+  if(ckShipMode==='pickup'){
+    shipCost=0;shipLabel='Retirada / Combinar (Grátis)';
+  }else if(freeMin>0&&afterCoupon>=freeMin){
+    shipCost=0;shipLabel='Grátis 🎉';
+  }else if(baseFee>0){
+    shipCost=baseFee;shipLabel=money(baseFee);
+  }else{
+    shipCost=0;shipLabel='A combinar no WhatsApp';
+  }
+  const pixPct=ckMethod==='pix'?Number(pay.pixDiscount||0):0;
+  const pixDisc=afterCoupon*(pixPct/100);
+  const total=Math.max(0,afterCoupon-pixDisc+shipCost);
+  return {entries,subtotal,couponPct,couponDisc,shipCost,shipLabel,pixPct,pixDisc,total};
+}
+
+function renderCheckoutSummary(){
+  const pay=state.payment||{};
+  const t=calcCheckoutTotals();
+  document.getElementById('ckItemsList').innerHTML=t.entries.map(({p,sz,qty})=>{
+    const thumb=p.image?`<img src="${escHtml(p.image)}" alt="">`:escHtml(p.mark||'P');
+    return `<div class="pay-item"><div class="pay-item-thumb">${thumb}</div><div><strong>${escHtml(p.name)}${sz?` (${escHtml(sz)})`:''}</strong><small>${qty}x ${money(p.price)}</small></div><strong>${money(p.price*qty)}</strong></div>`;
+  }).join('');
+  document.getElementById('ckSubtotal').textContent=money(t.subtotal);
+  const cLine=document.getElementById('ckCouponLine');
+  if(t.couponDisc>0){cLine.style.display='flex';document.getElementById('ckCouponVal').textContent=`-${money(t.couponDisc)} (${t.couponPct}%)`;}
+  else cLine.style.display='none';
+  const pLine=document.getElementById('ckPixDiscLine');
+  if(t.pixDisc>0){pLine.style.display='flex';document.getElementById('ckPixDiscLabel').textContent=`Desconto Pix (${t.pixPct}% OFF)`;document.getElementById('ckPixDiscVal').textContent=`-${money(t.pixDisc)}`;}
+  else pLine.style.display='none';
+  document.getElementById('ckShipVal').textContent=t.shipLabel;
+  document.getElementById('ckTotal').textContent=money(t.total);
+
+  const shipLbl=document.getElementById('shipDeliveryLabel');
+  if(pay.freeShipMin>0&&t.subtotal>=pay.freeShipMin)shipLbl.textContent='Frete Grátis liberado!';
+  else if(pay.shipFee>0)shipLbl.textContent=`${money(pay.shipFee)}${pay.freeShipMin>0?` (Grátis acima de ${money(pay.freeShipMin)})`:''}`;
+  else shipLbl.textContent=pay.freeShipMin>0?`A combinar (Grátis acima de ${money(pay.freeShipMin)})`:'A combinar no WhatsApp';
+
+  document.getElementById('pmPixSub').textContent=pay.pixDiscount>0?`${pay.pixDiscount}% OFF • QR Code`:'QR Code imediato';
+  const maxInst=Math.max(1,Number(pay.maxInstallments||3));
+  document.getElementById('pmCardSub').textContent=`Até ${maxInst}x sem juros`;
+
+  const instSel=document.getElementById('ckInstallments');
+  const prevInst=instSel.value||'1';
+  const cardBase=Math.max(0,t.subtotal-t.couponDisc+t.shipCost);
+  let opts='';
+  for(let i=1;i<=maxInst;i++)opts+=`<option value="${i}">${i}x de ${money(cardBase/i)} sem juros</option>`;
+  instSel.innerHTML=opts;
+  instSel.value=Number(prevInst)<=maxInst?prevInst:'1';
+
+  document.getElementById('ckCardInfo').textContent=pay.cardLink?'Ao confirmar, você receberá o link direto para pagamento no cartão e o resumo para o WhatsApp.':'Escolha o parcelamento e finalize para enviar o pedido ao WhatsApp e receber o link de pagamento do cartão.';
+
+  const btn=document.getElementById('btnConfirmCheckout');
+  if(ckMethod==='pix')btn.textContent='Gerar QR Code Pix ↗';
+  else if(ckMethod==='card')btn.textContent=pay.cardLink?'Ir para pagamento no Cartão ↗':'Confirmar e receber link no WhatsApp ↗';
+  else btn.textContent='Finalizar pedido pelo WhatsApp ↗';
+
+  document.getElementById('ckWaDisplay').textContent=formatPhoneBr(state.site.whatsapp||'5521993371206');
+}
+
+function setCheckoutMethod(m){
+  ckMethod=m;
+  document.querySelectorAll('.pay-method').forEach(b=>b.classList.toggle('active',b.dataset.method===m));
+  document.getElementById('pmDetailsPix').style.display=m==='pix'?'block':'none';
+  document.getElementById('pmDetailsCard').style.display=m==='card'?'block':'none';
+  document.getElementById('pmDetailsWa').style.display=m==='whatsapp'?'block':'none';
+  renderCheckoutSummary();
+}
+
+function setShipMode(mode){
+  ckShipMode=mode;
+  document.getElementById('shipDeliveryBtn').classList.toggle('active',mode==='delivery');
+  document.getElementById('shipPickupBtn').classList.toggle('active',mode==='pickup');
+  document.getElementById('ckAddressBlock').style.display=mode==='delivery'?'block':'none';
+  renderCheckoutSummary();
+}
+
+function openCheckoutModal(){
+  if(!getCartEntries().length){showNotice('Sua sacola está vazia.');return;}
+  closeCart();
+  document.getElementById('ckErr').textContent='';
+  document.getElementById('ckCouponMsg').textContent='';
+  document.getElementById('checkoutStepForm').style.display='grid';
+  document.getElementById('checkoutStepDone').style.display='none';
+  setCheckoutMethod('pix');
+  setShipMode('delivery');
+  document.getElementById('checkoutModal').classList.add('open');
+}
+
+function closeCheckoutModal(){
+  document.getElementById('checkoutModal').classList.remove('open');
+}
+
+function loadOrders(){
+  try{return JSON.parse(localStorage.getItem(ORDERS_KEY)||'[]');}catch(e){return [];}
+}
+function saveOrder(ord){
+  try{
+    const list=loadOrders();
+    list.unshift(ord);
+    localStorage.setItem(ORDERS_KEY,JSON.stringify(list.slice(0,50)));
+  }catch(e){}
+}
+
+function confirmCheckoutOrder(){
+  const err=document.getElementById('ckErr');
+  err.textContent='';
+  const name=document.getElementById('ckName').value.trim();
+  const phone=document.getElementById('ckPhone').value.trim();
+  if(!name){err.textContent='Informe seu nome completo.';document.getElementById('ckName').focus();return;}
+  if(!phone||phone.replace(/\D/g,'').length<8){err.textContent='Informe um WhatsApp/telefone válido.';document.getElementById('ckPhone').focus();return;}
+  let addressText='Retirar / Combinar no WhatsApp';
+  if(ckShipMode==='delivery'){
+    const street=document.getElementById('ckStreet').value.trim();
+    if(!street){err.textContent='Informe a rua e o número para entrega (ou selecione "Retirar / Combinar").';document.getElementById('ckStreet').focus();return;}
+    const cep=document.getElementById('ckCep').value.trim();
+    const dist=document.getElementById('ckDistrict').value.trim();
+    const city=document.getElementById('ckCity').value.trim();
+    const uf=document.getElementById('ckState').value.trim().toUpperCase();
+    addressText=[street,dist,city&&(uf?`${city}/${uf}`:city),cep?`CEP ${cep}`:''].filter(Boolean).join(' • ');
+  }
+  const notes=document.getElementById('ckNotes').value.trim();
+  const t=calcCheckoutTotals();
+  const pay=state.payment||{};
+  const orderCode='PRG'+String(Date.now()).slice(-6);
+  const instCount=Number(document.getElementById('ckInstallments').value||1);
+  const methodLabel=ckMethod==='pix'?'Pix':ckMethod==='card'?`Cartão (${instCount}x de ${money(t.total/instCount)} sem juros)`:'Combinar no WhatsApp';
+
+  const brand=`${state.site.brand1}${state.site.brand2}`;
+  const itemLines=t.entries.map(({p,sz,qty})=>`• ${qty}x ${p.name}${sz?` (Tam. ${sz})`:''} — ${money(p.price*qty)}`).join('\n');
+  const waMsgLines=[
+    `🔥 *NOVO PEDIDO #${orderCode} — ${brand}*`,
+    '',
+    `*Cliente:* ${name}`,
+    `*Contato:* ${phone}`,
+    `*Entrega:* ${addressText}`,
+    notes?`*Obs:* ${notes}`:null,
+    '',
+    '*Itens:*',
+    itemLines,
+    '',
+    `Subtotal: ${money(t.subtotal)}`,
+    t.couponDisc>0?`Cupom (${ckAppliedCoupon.code}): -${money(t.couponDisc)}`:null,
+    t.pixDisc>0?`Desconto Pix (${t.pixPct}%): -${money(t.pixDisc)}`:null,
+    `Frete: ${t.shipLabel}`,
+    `*TOTAL: ${money(t.total)}*`,
+    `*Pagamento:* ${methodLabel}`,
+    ckMethod==='pix'?'_(Vou enviar o comprovante do Pix por aqui)_':null
+  ].filter(v=>v!==null).join('\n');
+
+  const storeWa=(state.site.whatsapp||'5521993371206').replace(/\D/g,'');
+  const waUrl=`https://wa.me/${storeWa}?text=${encodeURIComponent(waMsgLines)}`;
+
+  saveOrder({
+    id:orderCode,
+    date:new Date().toLocaleString('pt-BR'),
+    customer:name,
+    phone,
+    address:addressText,
+    method:methodLabel,
+    total:t.total,
+    items:t.entries.map(({p,sz,qty})=>`${qty}x ${p.name}${sz?` (${sz})`:''}`)
+  });
+
+  document.getElementById('doneOrderId').textContent=`#${orderCode}`;
+  document.getElementById('doneOrderMeta').textContent=`Cliente: ${name} • Total: ${money(t.total)} • ${methodLabel}`;
+
+  const pixBox=document.getElementById('donePixBox');
+  const cardBox=document.getElementById('doneCardBox');
+  pixBox.style.display='none';
+  cardBox.style.display='none';
+
+  if(ckMethod==='pix'){
+    const pixKey=(pay.pixKey||'+5521993371206').trim();
+    const brcode=generatePixPayload({
+      key:pixKey,
+      name:pay.pixName||'PURGATORY STREETWEAR',
+      city:pay.pixCity||'RIO DE JANEIRO',
+      amount:t.total,
+      txid:orderCode
+    });
+    lastGeneratedPix=brcode;
+    document.getElementById('donePixKeyInfo').textContent=`Beneficiário: ${pay.pixName||'PURGATORY STREETWEAR'} • Chave Pix: ${pixKey}`;
+    document.getElementById('donePixCode').textContent=brcode;
+    const qrImg=document.getElementById('donePixQr');
+    qrImg.src=`https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=10&data=${encodeURIComponent(brcode)}`;
+    qrImg.onerror=()=>{qrImg.alt='Use o botão Copiar código Pix abaixo';};
+    pixBox.style.display='block';
+  }else if(ckMethod==='card'){
+    cardBox.style.display='block';
+    const linkBtn=document.getElementById('doneCardLinkBtn');
+    if(pay.cardLink){
+      document.getElementById('doneCardDesc').textContent=`Valor total ${money(t.total)} (${instCount}x de ${money(t.total/instCount)} sem juros). Clique abaixo para pagar no cartão e envie a confirmação no WhatsApp.`;
+      linkBtn.href=pay.cardLink;
+      linkBtn.style.display='inline-flex';
+    }else{
+      document.getElementById('doneCardDesc').textContent=`Parcelamento escolhido: ${instCount}x de ${money(t.total/instCount)} sem juros. Clique no botão do WhatsApp abaixo para enviar o pedido e receber seu link de pagamento no cartão.`;
+      linkBtn.style.display='none';
+    }
+  }
+
+  const waBtn=document.getElementById('doneWaBtn');
+  waBtn.href=waUrl;
+  waBtn.textContent=ckMethod==='pix'?'Já paguei — Enviar comprovante no WhatsApp ↗':'Enviar pedido no WhatsApp ↗';
+
+  Object.keys(cart).forEach(k=>delete cart[k]);
+  ckAppliedCoupon=null;
+  document.getElementById('ckCouponInput').value='';
+  updateCart();
+
+  document.getElementById('checkoutStepForm').style.display='none';
+  document.getElementById('checkoutStepDone').style.display='block';
+
+  if(ckMethod==='whatsapp'){
+    window.open(waUrl,'_blank','noopener');
+  }
+}
+
+// ==================== ADMIN: PAGAMENTOS & PEDIDOS ====================
+function populatePaymentForm(){
+  const p=state.payment||{};
+  document.getElementById('payWhatsapp').value=state.site.whatsapp||'5521993371206';
+  document.getElementById('payWaGreeting').value=p.waGreeting||'Olá PURGATORY! Vim pelo site e quero falar sobre os produtos.';
+  document.getElementById('payShowWaFloat').checked=p.showWaFloat!==false;
+  document.getElementById('payPixKey').value=p.pixKey||'+5521993371206';
+  document.getElementById('payPixName').value=p.pixName||'PURGATORY STREETWEAR';
+  document.getElementById('payPixCity').value=p.pixCity||'RIO DE JANEIRO';
+  document.getElementById('payPixDiscount').value=p.pixDiscount??5;
+  document.getElementById('payMaxInstallments').value=p.maxInstallments??3;
+  document.getElementById('payCardLink').value=p.cardLink||'';
+  document.getElementById('payShipFee').value=p.shipFee??0;
+  document.getElementById('payFreeShipMin').value=p.freeShipMin??250;
+  renderAdminCoupons();
+  renderAdminOrders();
+}
+
+function renderAdminCoupons(){
+  const coupons=(state.payment&&state.payment.coupons)||[];
+  const el=document.getElementById('admCouponChips');
+  if(!coupons.length){el.innerHTML='<span class="adm-help">Nenhum cupom cadastrado.</span>';return;}
+  el.innerHTML=coupons.map(c=>`<span class="adm-cat-chip">${escHtml(c.code)} <small style="color:#6be8a5">(${c.pct}% OFF)</small><button type="button" title="Remover cupom" onclick="deleteCoupon(${escHtml(JSON.stringify(c.code))})">✕</button></span>`).join('');
+}
+
+function deleteCoupon(code){
+  if(!state.payment)return;
+  state.payment.coupons=(state.payment.coupons||[]).filter(c=>c.code!==code);
+  saveState();
+  renderAdminCoupons();
+  showNotice('Cupom removido.');
+}
+
+function renderAdminOrders(){
+  const orders=loadOrders();
+  const el=document.getElementById('admOrdersList');
+  if(!orders.length){el.innerHTML='<p class="adm-help">Nenhum pedido registrado neste navegador ainda.</p>';return;}
+  el.innerHTML=orders.map(o=>`<div class="order-row">
+    <div>
+      <strong>#${escHtml(o.id)} — ${escHtml(o.customer)}</strong>
+      <div class="adm-help">${escHtml(o.date)} • ${escHtml(o.phone)} • ${escHtml(o.address)}</div>
+      <div class="adm-help" style="color:#dfd7cf;margin-top:4px">${escHtml((o.items||[]).join(' | '))}</div>
+    </div>
+    <div style="text-align:right">
+      <strong style="color:#6be8a5;font-size:15px">${money(o.total)}</strong>
+      <div class="adm-badges" style="justify-content:flex-end"><span class="adm-badge">${escHtml(o.method)}</span></div>
+    </div>
+  </div>`).join('');
+}
+
+document.getElementById('checkout').onclick=openCheckoutModal;
+document.getElementById('closeCheckout').onclick=closeCheckoutModal;
+document.getElementById('btnDoneClose').onclick=closeCheckoutModal;
+document.getElementById('checkoutModal').addEventListener('click',e=>{if(e.target.id==='checkoutModal')closeCheckoutModal();});
+document.querySelectorAll('.pay-method').forEach(b=>b.addEventListener('click',()=>setCheckoutMethod(b.dataset.method)));
+document.getElementById('shipDeliveryBtn').onclick=()=>setShipMode('delivery');
+document.getElementById('shipPickupBtn').onclick=()=>setShipMode('pickup');
+document.getElementById('btnConfirmCheckout').onclick=confirmCheckoutOrder;
+
+document.getElementById('btnApplyCoupon').onclick=()=>{
+  const code=(document.getElementById('ckCouponInput').value||'').trim().toUpperCase();
+  const msg=document.getElementById('ckCouponMsg');
+  if(!code){ckAppliedCoupon=null;msg.textContent='';renderCheckoutSummary();return;}
+  const found=((state.payment&&state.payment.coupons)||[]).find(c=>c.code.toUpperCase()===code);
+  if(found){
+    ckAppliedCoupon=found;
+    msg.style.color='#6be8a5';
+    msg.textContent=`Cupom ${found.code} aplicado: ${found.pct}% de desconto!`;
+  }else{
+    ckAppliedCoupon=null;
+    msg.style.color='#ff6b57';
+    msg.textContent='Cupom inválido ou expirado.';
+  }
+  renderCheckoutSummary();
+};
+
+document.getElementById('btnCopyPix').onclick=()=>{
+  if(!lastGeneratedPix)return;
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(lastGeneratedPix).then(()=>showNotice('Código Pix copiado!')).catch(()=>fallbackCopyPix());
+  }else fallbackCopyPix();
+};
+function fallbackCopyPix(){
+  const ta=document.createElement('textarea');
+  ta.value=lastGeneratedPix;document.body.appendChild(ta);ta.select();
+  try{document.execCommand('copy');showNotice('Código Pix copiado!');}catch(e){showNotice('Selecione e copie o código manualmente.');}
+  ta.remove();
+}
+
+document.getElementById('ckCep').addEventListener('blur',()=>{
+  const cep=(document.getElementById('ckCep').value||'').replace(/\D/g,'');
+  if(cep.length!==8)return;
+  fetch(`https://viacep.com.br/ws/${cep}/json/`).then(r=>r.json()).then(d=>{
+    if(d&&!d.erro){
+      if(d.logradouro&&!document.getElementById('ckStreet').value)document.getElementById('ckStreet').value=d.logradouro+', ';
+      if(d.bairro)document.getElementById('ckDistrict').value=d.bairro;
+      if(d.localidade)document.getElementById('ckCity').value=d.localidade;
+      if(d.uf)document.getElementById('ckState').value=d.uf;
+    }
+  }).catch(()=>{});
+});
+
+document.getElementById('btnAddCoupon').onclick=()=>{
+  const code=(document.getElementById('newCouponCode').value||'').trim().toUpperCase().replace(/[^A-Z0-9_-]/g,'');
+  const pct=Math.min(90,Math.max(1,parseInt(document.getElementById('newCouponPct').value,10)||0));
+  if(!code||!pct){showNotice('Informe o código e a porcentagem do cupom.');return;}
+  state.payment=state.payment||{};
+  state.payment.coupons=state.payment.coupons||[];
+  state.payment.coupons=state.payment.coupons.filter(c=>c.code!==code);
+  state.payment.coupons.push({code,pct});
+  document.getElementById('newCouponCode').value='';
+  document.getElementById('newCouponPct').value='';
+  saveState();
+  renderAdminCoupons();
+  showNotice(`Cupom ${code} (${pct}% OFF) criado!`);
+};
+
+document.getElementById('paymentForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const wa=document.getElementById('payWhatsapp').value.replace(/\D/g,'');
+  state.site.whatsapp=wa;
+  state.payment=Object.assign({},state.payment||{},{
+    waGreeting:document.getElementById('payWaGreeting').value.trim(),
+    showWaFloat:document.getElementById('payShowWaFloat').checked,
+    pixKey:document.getElementById('payPixKey').value.trim(),
+    pixName:document.getElementById('payPixName').value.trim()||'PURGATORY STREETWEAR',
+    pixCity:document.getElementById('payPixCity').value.trim()||'RIO DE JANEIRO',
+    pixDiscount:Math.min(50,Math.max(0,parseFloat(document.getElementById('payPixDiscount').value)||0)),
+    maxInstallments:Math.min(12,Math.max(1,parseInt(document.getElementById('payMaxInstallments').value,10)||3)),
+    cardLink:document.getElementById('payCardLink').value.trim(),
+    shipFee:Math.max(0,parseFloat(document.getElementById('payShipFee').value)||0),
+    freeShipMin:Math.max(0,parseFloat(document.getElementById('payFreeShipMin').value)||0)
+  });
+  saveState();
+  applySiteToDom();
+  showNotice('Configurações de pagamento e WhatsApp salvas!');
+});
+
+document.getElementById('btnClearOrders').onclick=()=>{
+  if(!confirm('Limpar histórico de pedidos salvos neste navegador?'))return;
+  localStorage.removeItem(ORDERS_KEY);
+  renderAdminOrders();
+  showNotice('Histórico de pedidos limpo.');
 };
 
 document.addEventListener('keydown',e=>{
@@ -1413,6 +2040,7 @@ document.addEventListener('keydown',e=>{
   }else if(e.key==='Escape'){
     closeLoginModal();
     closeAdminPanel();
+    closeCheckoutModal();
     closeCart();
   }
 });
