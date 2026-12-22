@@ -866,6 +866,7 @@ let activeGeminiSource = null;
 let geminiVoiceGain = null;
 let geminiPlayStartedAt = 0;
 let geminiPlayDuration = 0;
+let lockedVoiceSession = null;
 let customAudioEl = null;
 let customAudioSrcNode = null;
 let customAudioUrl = '';
@@ -957,7 +958,7 @@ function prepareSpokenPortuguese(text) {
     .trim();
 }
 
-async function fetchGeminiSpeechBuffer(text, voiceName, style) {
+async function fetchGeminiSpeechBuffer(text, voiceName, style, statusPrefix) {
   const spokenText = prepareSpokenPortuguese(text);
   const model = selectedGeminiModel || 'gemini-3.8-flash-tts';
   const key = getGeminiCacheKey(spokenText, voiceName, style || '', model);
@@ -983,19 +984,30 @@ async function fetchGeminiSpeechBuffer(text, voiceName, style) {
     }
   };
 
-  const resp = await fetch('https://generativelanguage.googleapis.com/v1beta/interactions', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'x-goog-api-key': geminiApiKey.trim()
-    },
-    body: JSON.stringify(payload)
-  });
-
-  if (!resp.ok) {
-    let errText = '';
-    try { errText = await resp.text(); } catch (e) {}
-    throw new Error(`Gemini TTS (${resp.status}): ${errText.slice(0, 180)}`);
+  const retryDelays = [2500, 5000, 9000, 14000];
+  let resp = null;
+  let lastErrText = '';
+  for (let attempt = 0; attempt <= retryDelays.length; attempt++) {
+    resp = await fetch('https://generativelanguage.googleapis.com/v1beta/interactions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': geminiApiKey.trim()
+      },
+      body: JSON.stringify(payload)
+    });
+    if (resp.ok) break;
+    try { lastErrText = await resp.text(); } catch (e) { lastErrText = ''; }
+    if ((resp.status === 429 || resp.status === 503 || resp.status === 500) && attempt < retryDelays.length) {
+      const waitMs = retryDelays[attempt];
+      const sec = Math.round(waitMs / 1000);
+      const msg = `${statusPrefix || 'Gemini TTS'}: aguardando ${sec}s para manter a mesma voz (${voiceName}) sem trocar de narrador...`;
+      document.getElementById('geminiStatus').textContent = msg;
+      document.getElementById('statusBox').innerHTML = `<strong>⏳ ${msg}</strong>`;
+      await new Promise(r => setTimeout(r, waitMs));
+      continue;
+    }
+    throw new Error(`Gemini TTS (${resp.status}): ${lastErrText.slice(0, 180)}`);
   }
 
   const json = await resp.json();
@@ -1053,36 +1065,43 @@ async function playGeminiBuffer(audioBuffer, token, onComplete) {
   src.start(0);
 }
 
+function allScenesCachedInGemini(voiceName, style) {
+  const model = selectedGeminiModel || 'gemini-3.8-flash-tts';
+  const resolvedStyle = style || 'Speak exclusively in natural, soft, consistent Brazilian Portuguese (pt-BR) with steady pacing.';
+  return SCENES.every((sc, i) => {
+    const spoken = prepareSpokenPortuguese(getSceneVoiceText(i));
+    return geminiAudioCache.has(getGeminiCacheKey(spoken, voiceName, resolvedStyle, model));
+  });
+}
+
 async function prepareAllGeminiScenes() {
-  if (!isGeminiActive()) return true;
+  if (!isGeminiActive()) return false;
   const n = getCurrentNarrator();
   const voiceName = selectedGeminiVoice || n.geminiVoice || 'Achernar';
-  const style = n.geminiStyle || 'soft, warm, natural Brazilian Portuguese narrator';
+  const style = n.geminiStyle || 'Speak exclusively in natural, soft, consistent Brazilian Portuguese (pt-BR) with steady pacing.';
   const statusEl = document.getElementById('statusBox');
   const gStatus = document.getElementById('geminiStatus');
 
-  let completed = 0;
   const total = SCENES.length;
-  const queue = SCENES.map((sc, i) => ({ i, text: getSceneVoiceText(i) }));
+  const model = selectedGeminiModel || 'gemini-3.8-flash-tts';
+  statusEl.innerHTML = `<strong>✨ Preparando voz única (${voiceName})...</strong> gerando todas as ${total} cenas antes de iniciar para nunca trocar de narrador.`;
+  gStatus.textContent = `Preparando voz única (${voiceName}): 0/${total} cenas...`;
 
-  statusEl.innerHTML = `<strong>✨ Gerando voz de estúdio (${voiceName})...</strong> preparando cenas 0/${total} para reprodução e download sem cortes.`;
-  gStatus.textContent = `Gerando áudio de estúdio (${voiceName}): 0/${total} cenas...`;
-
-  const concurrency = 2;
-  let cursor = 0;
-  async function worker() {
-    while (cursor < queue.length) {
-      const item = queue[cursor++];
-      await fetchGeminiSpeechBuffer(item.text, voiceName, style);
-      completed++;
-      statusEl.innerHTML = `<strong>✨ Gerando voz de estúdio (${voiceName})...</strong> ${completed}/${total} cenas prontas.`;
-      gStatus.textContent = `Áudio de estúdio (${voiceName}): ${completed}/${total} cenas prontas!`;
+  // Sequencial (1 por vez) com intervalo suave para nao estourar limite da API e garantir a MESMA voz em todas as 7 cenas
+  for (let i = 0; i < total; i++) {
+    const text = getSceneVoiceText(i);
+    const spoken = prepareSpokenPortuguese(text);
+    const wasCached = geminiAudioCache.has(getGeminiCacheKey(spoken, voiceName, style, model));
+    await fetchGeminiSpeechBuffer(text, voiceName, style, `Cena ${i + 1}/${total}`);
+    statusEl.innerHTML = `<strong>✨ Preparando voz única (${voiceName})...</strong> ${i + 1}/${total} cenas prontas.`;
+    gStatus.textContent = `Voz única (${voiceName}): ${i + 1}/${total} cenas prontas!`;
+    if (!wasCached && i < total - 1) {
+      await new Promise(r => setTimeout(r, 650));
     }
   }
-  await Promise.all(Array.from({ length: concurrency }, worker));
   updateSceneListMeta();
   drawFrame();
-  return true;
+  return allScenesCachedInGemini(voiceName, style);
 }
 
 const MALE_VOICE_RE = /Antonio|Daniel|Humberto|Fabio|Fábio|Julio|Júlio|Nicolau|Valerio|Valério|Donato|Luciano|Tiago|Paulo|Ricardo|Felipe|Male|Masculin/i;
@@ -1215,8 +1234,13 @@ function populateVoices() {
   }
   sel.innerHTML = html;
 
-  if (selectedVoiceURI && availableVoices.some(v => v.voiceURI === selectedVoiceURI)) {
-    sel.value = selectedVoiceURI;
+  if (selectedVoiceURI) {
+    const exactMatch = availableVoices.find(v => v.voiceURI === selectedVoiceURI || v.name === selectedVoiceURI);
+    if (exactMatch) {
+      selectedVoiceURI = exactMatch.voiceURI;
+      sel.value = selectedVoiceURI;
+    }
+    // Nunca sobrescreve selectedVoiceURI se a lista do navegador vier parcial temporariamente durante reproducao!
   } else {
     const preferred = pickBestVoiceForNarrator(getCurrentNarrator());
     if (preferred) {
@@ -1227,8 +1251,39 @@ function populateVoices() {
 }
 
 function getSelectedVoice() {
+  if (lockedVoiceSession && lockedVoiceSession.voiceObj) {
+    return lockedVoiceSession.voiceObj;
+  }
+  const live = window.speechSynthesis ? (speechSynthesis.getVoices() || []) : [];
+  if (selectedVoiceURI && live.length) {
+    const liveMatch = live.find(v => v.voiceURI === selectedVoiceURI || v.name === selectedVoiceURI);
+    if (liveMatch) return liveMatch;
+  }
   if (!availableVoices.length) populateVoices();
-  return availableVoices.find(v => v.voiceURI === selectedVoiceURI) || availableVoices[0] || null;
+  return availableVoices.find(v => v.voiceURI === selectedVoiceURI || v.name === selectedVoiceURI) || availableVoices[0] || null;
+}
+
+function createLockedVoiceSession(engine) {
+  const n = getCurrentNarrator();
+  const voiceObj = (() => {
+    const live = window.speechSynthesis ? (speechSynthesis.getVoices() || []) : [];
+    const match = (selectedVoiceURI && live.find(v => v.voiceURI === selectedVoiceURI || v.name === selectedVoiceURI))
+      || availableVoices.find(v => v.voiceURI === selectedVoiceURI || v.name === selectedVoiceURI)
+      || pickBestVoiceForNarrator(n);
+    return match || null;
+  })();
+  lockedVoiceSession = {
+    engine,
+    narratorId: n.id,
+    voiceObj,
+    voiceURI: voiceObj ? voiceObj.voiceURI : selectedVoiceURI,
+    geminiVoice: selectedGeminiVoice || n.geminiVoice || 'Achernar',
+    geminiStyle: n.geminiStyle || 'Speak exclusively in natural, soft, consistent Brazilian Portuguese (pt-BR) with steady pacing.',
+    rate: parseFloat(document.getElementById('voiceRate').value) || n.rate,
+    pitch: parseFloat(document.getElementById('voicePitch').value) || n.pitch,
+    pauseMs: n.pauseMs || 220
+  };
+  return lockedVoiceSession;
 }
 
 function clearSpeechTimers() {
@@ -1276,10 +1331,11 @@ function speakTextSequential(text, opts) {
 
   const token = ++speechToken;
   const narrator = getCurrentNarrator();
-  const rate = parseFloat(document.getElementById('voiceRate').value) || narrator.rate;
-  const pitch = parseFloat(document.getElementById('voicePitch').value) || narrator.pitch;
-  const pauseMs = typeof options.pauseMs === 'number' ? options.pauseMs : (narrator.pauseMs || 220);
-  const voice = getSelectedVoice();
+  const sess = lockedVoiceSession;
+  const rate = (sess && sess.rate) || parseFloat(document.getElementById('voiceRate').value) || narrator.rate;
+  const pitch = (sess && sess.pitch) || parseFloat(document.getElementById('voicePitch').value) || narrator.pitch;
+  const pauseMs = typeof options.pauseMs === 'number' ? options.pauseMs : ((sess && sess.pauseMs) || narrator.pauseMs || 220);
+  const voice = (sess && sess.voiceObj) || getSelectedVoice();
 
   totalSceneSentences = sentences.length;
   activeSentenceIndex = 0;
@@ -1287,7 +1343,7 @@ function speakTextSequential(text, opts) {
   setBeatDucking(true);
   startSpeechKeepAlive(token);
 
-  const speakIndex = idx => {
+  const speakIndex = (idx, retryCount) => {
     if (token !== speechToken) return;
     if (idx >= sentences.length) {
       clearSpeechTimers();
@@ -1317,9 +1373,9 @@ function speakTextSequential(text, opts) {
       if (speechSafetyTimer) { clearTimeout(speechSafetyTimer); speechSafetyTimer = null; }
       sceneSpeechProgress = Math.min(1, (idx + 1) / sentences.length);
       if (idx + 1 < sentences.length) {
-        speechNextTimer = setTimeout(() => speakIndex(idx + 1), pauseMs);
+        speechNextTimer = setTimeout(() => speakIndex(idx + 1, 0), pauseMs);
       } else {
-        speakIndex(idx + 1);
+        speakIndex(idx + 1, 0);
       }
     };
 
@@ -1331,7 +1387,16 @@ function speakTextSequential(text, opts) {
       }
     };
     u.onend = doneOne;
-    u.onerror = doneOne;
+    u.onerror = () => {
+      if (finished || token !== speechToken) return;
+      if ((retryCount || 0) < 1) {
+        finished = true;
+        if (speechSafetyTimer) { clearTimeout(speechSafetyTimer); speechSafetyTimer = null; }
+        speechNextTimer = setTimeout(() => speakIndex(idx, (retryCount || 0) + 1), 320);
+        return;
+      }
+      doneOne();
+    };
 
     // Timeout de seguranca bem folgado para nunca cortar nem atropelar frases em vozes online
     const maxMs = Math.max(7000, Math.round((sentence.length / (8.0 * Math.max(0.75, rate))) * 1000) + 8500);
@@ -1345,7 +1410,7 @@ function speakTextSequential(text, opts) {
     }
   };
 
-  speechNextTimer = setTimeout(() => speakIndex(0), 75);
+  speechNextTimer = setTimeout(() => speakIndex(0, 0), 75);
 }
 
 function speakScene(idx) {
@@ -1360,15 +1425,18 @@ function speakScene(idx) {
     return;
   }
 
-  if (isGeminiActive()) {
+  // Respeita SEMPRE o motor travado para esta reproducao (nunca mistura Gemini e Navegador no mesmo video!)
+  const useGemini = lockedVoiceSession ? lockedVoiceSession.engine === 'gemini' : isGeminiActive();
+
+  if (useGemini) {
     stopSpeech();
     const token = ++speechToken;
     const n = getCurrentNarrator();
-    const voiceName = selectedGeminiVoice || n.geminiVoice || 'Achernar';
-    const style = n.geminiStyle || 'soft, warm, natural Brazilian Portuguese narrator';
+    const voiceName = (lockedVoiceSession && lockedVoiceSession.geminiVoice) || selectedGeminiVoice || n.geminiVoice || 'Achernar';
+    const style = (lockedVoiceSession && lockedVoiceSession.geminiStyle) || n.geminiStyle || 'Speak exclusively in natural, soft, consistent Brazilian Portuguese (pt-BR) with steady pacing.';
     sceneSpeechDone = false;
     speechDoneAt = 0;
-    fetchGeminiSpeechBuffer(text, voiceName, style)
+    fetchGeminiSpeechBuffer(text, voiceName, style, `Cena ${idx + 1}/${SCENES.length}`)
       .then(buf => {
         if (token !== speechToken || currentSceneIdx !== idx || !isPlaying) return;
         return playGeminiBuffer(buf, token, () => {
@@ -1381,16 +1449,11 @@ function speakScene(idx) {
       })
       .catch(err => {
         if (token !== speechToken) return;
-        document.getElementById('geminiStatus').textContent = `Aviso Gemini TTS (${err.message}). Usando voz do navegador como reserva.`;
-        speakTextSequential(text, {
-          onComplete: () => {
-            if (currentSceneIdx === idx) {
-              sceneSpeechDone = true;
-              speechDoneAt = sceneElapsed;
-              sceneSpeechProgress = 1;
-            }
-          }
-        });
+        document.getElementById('geminiStatus').textContent = `Erro na voz Gemini (${err.message}).`;
+        // Nao troca de narrador no meio do video: marca cena concluida apos pausa curta se houver falha fatal
+        sceneSpeechDone = true;
+        speechDoneAt = sceneElapsed;
+        sceneSpeechProgress = 1;
       });
     return;
   }
@@ -1448,6 +1511,7 @@ function selectNarrator(id, playPreview, forceVoicePick) {
 
   if (playPreview) {
     if (isPlaying) {
+      createLockedVoiceSession(isGeminiActive() ? 'gemini' : 'browser');
       speakScene(currentSceneIdx);
     } else if (isGeminiActive()) {
       stopSpeech();
@@ -2389,13 +2453,25 @@ async function startPlayback(skipGeminiPreload) {
     sceneElapsed = 0;
     animTime = 0;
   }
-  if (!skipGeminiPreload && isGeminiActive()) {
-    try {
-      await prepareAllGeminiScenes();
-    } catch (err) {
-      document.getElementById('geminiStatus').textContent = `Erro Gemini TTS (${err.message}). Reproduzindo com voz do navegador.`;
+  let engineForRun = 'browser';
+  if (isGeminiActive()) {
+    if (skipGeminiPreload) {
+      const n = getCurrentNarrator();
+      const vName = selectedGeminiVoice || n.geminiVoice || 'Achernar';
+      engineForRun = allScenesCachedInGemini(vName, n.geminiStyle) ? 'gemini' : 'browser';
+    } else {
+      try {
+        const okAll = await prepareAllGeminiScenes();
+        engineForRun = okAll ? 'gemini' : 'browser';
+      } catch (err) {
+        engineForRun = 'browser';
+        document.getElementById('geminiStatus').textContent = `Erro Gemini TTS (${err.message}). Usando a mesma voz do navegador em todas as 7 cenas.`;
+      }
     }
   }
+  // Trava a voz e o motor escolhidos para TODAS as 7 cenas desta reproducao
+  createLockedVoiceSession(engineForRun);
+
   await ensureAudio();
   isPlaying = true;
   lastTs = 0;
@@ -2413,6 +2489,7 @@ async function startPlayback(skipGeminiPreload) {
 
 function stopPlayback() {
   isPlaying = false;
+  lockedVoiceSession = null;
   if (rafId) cancelAnimationFrame(rafId);
   stopBeat();
   stopSpeech();
@@ -2588,9 +2665,9 @@ async function startRecording(opts) {
 
   if (isGeminiActive()) {
     try {
-      await prepareAllGeminiScenes();
-      usedGeminiStudioAudio = true;
-      setBeatToRecorder(true);
+      const okAll = await prepareAllGeminiScenes();
+      usedGeminiStudioAudio = !!okAll;
+      if (usedGeminiStudioAudio) setBeatToRecorder(true);
     } catch (err) {
       document.getElementById('geminiStatus').textContent = `Falha no Gemini TTS (${err.message}). Continuando com áudio do navegador.`;
     }
@@ -2833,16 +2910,23 @@ document.getElementById('progressBar').onclick = e => {
 document.getElementById('voiceSelect').addEventListener('change', e => {
   selectedVoiceURI = e.target.value;
   try { localStorage.setItem('purgatory_reels_voice', selectedVoiceURI); } catch (err) {}
-  if (isPlaying) speakScene(currentSceneIdx);
+  if (isPlaying) {
+    createLockedVoiceSession(isGeminiActive() ? 'gemini' : 'browser');
+    speakScene(currentSceneIdx);
+  }
 });
 
 document.getElementById('voiceRate').addEventListener('input', e => {
-  document.getElementById('rateVal').textContent = `${parseFloat(e.target.value).toFixed(2)}x`;
+  const val = parseFloat(e.target.value);
+  document.getElementById('rateVal').textContent = `${val.toFixed(2)}x`;
+  if (lockedVoiceSession) lockedVoiceSession.rate = val;
   updateSceneListMeta();
   drawFrame();
 });
 document.getElementById('voicePitch').addEventListener('input', e => {
-  document.getElementById('pitchVal').textContent = parseFloat(e.target.value).toFixed(2);
+  const val = parseFloat(e.target.value);
+  document.getElementById('pitchVal').textContent = val.toFixed(2);
+  if (lockedVoiceSession) lockedVoiceSession.pitch = val;
 });
 document.getElementById('chkWaitSpeech').addEventListener('change', () => {
   updateSceneListMeta();
@@ -3002,11 +3086,12 @@ document.getElementById('btnClearCustomAudio').onclick = () => {
 
 if (window.speechSynthesis) {
   speechSynthesis.onvoiceschanged = () => {
+    if (isPlaying) return; // Nunca altera a voz enquanto o Reels esta tocando ou gravando
     populateVoices();
     selectNarrator(selectedNarratorId, false, false);
   };
   populateVoices();
-  setTimeout(() => { populateVoices(); selectNarrator(selectedNarratorId, false, false); }, 350);
+  setTimeout(() => { if (!isPlaying) { populateVoices(); selectNarrator(selectedNarratorId, false, false); } }, 350);
 }
 selectNarrator(selectedNarratorId, false, false);
 drawFrame();
