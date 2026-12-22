@@ -64,6 +64,23 @@ canvas#reelCanvas{width:100%;height:100%;display:block}
 .preview-box{background:#0b0b0b;border:1px solid #2c4a39;padding:12px;display:flex;flex-direction:column;gap:10px}
 .preview-box-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12px;color:#7ff2b5;font-weight:bold}
 .preview-box video{width:100%;max-height:360px;background:#000;border-radius:10px;border:1px solid #2a2422}
+.preview-actions{display:flex;gap:8px;flex-wrap:wrap}
+.meter-box{display:none;background:#09110c;border:1px solid #225438;padding:10px 12px;flex-direction:column;gap:6px}
+.meter-box.show{display:flex}
+.meter-head{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#7ff2b5;font-weight:bold;gap:8px}
+.meter-track{height:9px;background:#152019;border-radius:999px;overflow:hidden}
+.meter-fill{height:100%;width:4%;background:linear-gradient(90deg,#25d366,#ffb32c,#ed2b18);transition:width .06s linear}
+.modal-backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:100;align-items:center;justify-content:center;padding:16px}
+.modal-backdrop.show{display:flex}
+.modal-card{width:min(520px,100%);background:#131111;border:1px solid #5a2a20;box-shadow:0 24px 80px rgba(0,0,0,.9);padding:20px;display:flex;flex-direction:column;gap:14px}
+.modal-card h3{font-family:Impact,'Arial Narrow',sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:1px;font-size:22px;margin:0;color:#fff}
+.modal-card h3 span{color:var(--red)}
+.modal-voice-pill{background:#1b1514;border:1px solid #442b24;padding:9px 12px;font-size:12px;color:#f5f2ed;line-height:1.4}
+.modal-steps{margin:0;padding-left:20px;display:grid;gap:8px;font-size:13px;color:#ddd5cd;line-height:1.45}
+.modal-steps strong{color:#fff}
+.modal-alert{display:none;background:rgba(237,43,24,.16);border:1px solid #ed2b18;color:#ffd0c6;padding:10px 12px;font-size:12px;line-height:1.45}
+.modal-alert.show{display:block}
+.modal-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
 .voice-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .voice-row select{flex:1;min-width:200px;background:#070707;border:1px solid #3c302c;color:#f5f2ed;padding:9px 10px;font:inherit;font-size:12px}
 .voice-sliders{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -109,7 +126,7 @@ canvas#reelCanvas{width:100%;height:100%;display:block}
 <button type="button" class="btn primary" id="btnPlay">▶ Reproduzir Animação</button>
 <button type="button" class="btn" id="btnPause">⏸ Pausar</button>
 <button type="button" class="btn" id="btnRestart">↺ Reiniciar</button>
-<button type="button" class="btn green" id="btnRecord">⬇ Gravar e Baixar Vídeo (com Áudio)</button>
+<button type="button" class="btn green" id="btnRecord">⬇ Baixar Vídeo com o Áudio Escolhido</button>
 </div>
 
 <div class="toggles">
@@ -189,10 +206,21 @@ Dica: com <strong>Aguardar leitura completa</strong> ativado, cada cena só avan
 Escolha um <strong>Narrador suave ou estilo cinema</strong> acima e clique em <strong>▶ Reproduzir Animação</strong>. Ao clicar em <strong>⬇ Gravar e Baixar Vídeo</strong>, o arquivo sai com áudio em <strong>MP4/WebM</strong> — e você pode marcar <strong>Compartilhar áudio</strong> na janela do navegador para gravar também a voz do narrador dentro do vídeo.
 </div>
 
+<div class="meter-box" id="audioMeterBox">
+<div class="meter-head">
+<span id="audioMeterLabel">🔊 Gravando áudio escolhido em tempo real...</span>
+<span id="audioMeterState">SINAL ATIVO</span>
+</div>
+<div class="meter-track"><div class="meter-fill" id="audioMeterFill"></div></div>
+</div>
+
 <div class="preview-box" id="recordedPreviewBox" style="display:none">
 <div class="preview-box-head">
 <span id="recordedPreviewTitle">✅ Vídeo gravado com áudio — teste aqui abaixo:</span>
-<a id="btnDownloadAgain" class="btn green" style="padding:7px 12px;text-decoration:none" download="PURGATORY_Reels_Apresentacao.mp4">⬇ Baixar novamente</a>
+<div class="preview-actions">
+<a id="btnDownloadAgain" class="btn green" style="padding:7px 12px;text-decoration:none" download="PURGATORY_Reels_Apresentacao.mp4">⬇ Baixar Vídeo</a>
+<a id="btnDownloadAudioOnly" class="btn" style="padding:7px 12px;text-decoration:none;display:none" download="PURGATORY_Reels_Audio.webm">🎧 Baixar Só Áudio</a>
+</div>
 </div>
 <video id="recordedPreviewVideo" controls playsinline></video>
 </div>
@@ -200,6 +228,25 @@ Escolha um <strong>Narrador suave ou estilo cinema</strong> acima e clique em <s
 <div>
 <div style="font-size:10px;text-transform:uppercase;letter-spacing:2px;color:#ff6a30;font-weight:bold;margin-bottom:8px">Roteiro &amp; Cenas (clique para pular)</div>
 <div class="scenes-list" id="scenesList"></div>
+</div>
+</div>
+</div>
+
+<div class="modal-backdrop" id="exportModal" role="dialog" aria-modal="true" aria-labelledby="exportModalTitle">
+<div class="modal-card">
+<h3 id="exportModalTitle">Baixar Vídeo com o <span>Áudio Escolhido</span></h3>
+<div class="modal-voice-pill" id="exportModalVoiceInfo">Voz selecionada: carregando...</div>
+<ol class="modal-steps">
+<li>Clique no botão verde <strong>🎙 Iniciar Gravação com Voz</strong> abaixo.</li>
+<li>Na janela do navegador, clique na aba <strong>Tela inteira</strong> <em>(recomendado)</em> ou <strong>Esta guia</strong>.</li>
+<li><strong>Marque a opção "Também compartilhar o áudio do sistema / da guia"</strong> e clique em <strong>Compartilhar</strong>.</li>
+<li>Deixe a animação rodar até o final: o vídeo em <strong>1080×1920</strong> será baixado automaticamente com a voz escolhida + trilha beat!</li>
+</ol>
+<div class="modal-alert" id="exportModalAlert"></div>
+<div class="modal-actions">
+<button type="button" class="btn" id="btnModalCancel">Cancelar</button>
+<button type="button" class="btn" id="btnModalBeatOnly">Gravar só beat</button>
+<button type="button" class="btn green" id="btnModalStartWithVoice">🎙 Iniciar Gravação com Voz</button>
 </div>
 </div>
 </div>
@@ -2143,14 +2190,19 @@ function stopPlayback() {
   drawFrame();
 }
 
-// Gravacao direta do Canvas + Trilha Beat + Voz do Narrador (Sistema/Guia, Audio proprio ou Microfone) em MP4/WebM 9:16
+// Gravacao direta do Canvas + Voz Escolhida (Gemini TTS, Sistema/Guia direto, Audio proprio ou Microfone) + Trilha Beat em MP4/WebM 9:16
 let recorder = null;
+let audioOnlyRecorder = null;
 let recordedChunks = [];
+let recordedAudioChunks = [];
 let recordedPreviewUrl = '';
+let recordedAudioUrl = '';
 let micStream = null;
 let micSourceNode = null;
 let displayAudioStream = null;
-let displayAudioNode = null;
+let meterAnalyser = null;
+let meterSourceNode = null;
+let meterRafId = null;
 
 function pickBestRecordingFormat() {
   const candidates = [
@@ -2167,15 +2219,121 @@ function pickBestRecordingFormat() {
   return { mime: '', ext: 'webm' };
 }
 
+function pickBestAudioOnlyFormat() {
+  const candidates = [
+    { mime: 'audio/mp4', ext: 'm4a' },
+    { mime: 'audio/webm;codecs=opus', ext: 'webm' },
+    { mime: 'audio/webm', ext: 'webm' }
+  ];
+  for (const c of candidates) {
+    if (MediaRecorder.isTypeSupported(c.mime)) return c;
+  }
+  return { mime: '', ext: 'webm' };
+}
+
+function startAudioMeter(audioTracks, labelText) {
+  stopAudioMeter();
+  if (!audioCtx || !audioTracks || !audioTracks.length) return;
+  try {
+    const box = document.getElementById('audioMeterBox');
+    const fill = document.getElementById('audioMeterFill');
+    const lbl = document.getElementById('audioMeterLabel');
+    const stateEl = document.getElementById('audioMeterState');
+    lbl.textContent = labelText || '🔊 Gravando áudio escolhido em tempo real...';
+    box.classList.add('show');
+
+    meterSourceNode = audioCtx.createMediaStreamSource(new MediaStream(audioTracks));
+    meterAnalyser = audioCtx.createAnalyser();
+    meterAnalyser.fftSize = 256;
+    meterSourceNode.connect(meterAnalyser);
+    const data = new Uint8Array(meterAnalyser.frequencyBinCount);
+    let heardPeak = false;
+
+    const updateMeter = () => {
+      if (!meterAnalyser || !isRecording) return;
+      meterAnalyser.getByteTimeDomainData(data);
+      let sum = 0;
+      for (let i = 0; i < data.length; i++) {
+        const v = (data[i] - 128) / 128;
+        sum += v * v;
+      }
+      const rms = Math.sqrt(sum / data.length);
+      const pct = Math.min(100, Math.max(4, Math.round(rms * 340)));
+      fill.style.width = `${pct}%`;
+      if (rms > 0.015) heardPeak = true;
+      stateEl.textContent = heardPeak ? '✓ ÁUDIO DETECTADO' : 'AGUARDANDO VOZ...';
+      meterRafId = requestAnimationFrame(updateMeter);
+    };
+    meterRafId = requestAnimationFrame(updateMeter);
+  } catch (e) {}
+}
+
+function stopAudioMeter() {
+  if (meterRafId) { cancelAnimationFrame(meterRafId); meterRafId = null; }
+  if (meterSourceNode) { try { meterSourceNode.disconnect(); } catch (e) {} meterSourceNode = null; }
+  if (meterAnalyser) { try { meterAnalyser.disconnect(); } catch (e) {} meterAnalyser = null; }
+  const box = document.getElementById('audioMeterBox');
+  if (box) box.classList.remove('show');
+}
+
 function cleanupCaptureStreams() {
+  stopAudioMeter();
   if (micSourceNode) { try { micSourceNode.disconnect(); } catch (e) {} micSourceNode = null; }
   if (micStream) { micStream.getTracks().forEach(tr => tr.stop()); micStream = null; }
-  if (displayAudioNode) { try { displayAudioNode.disconnect(); } catch (e) {} displayAudioNode = null; }
   if (displayAudioStream) { displayAudioStream.getTracks().forEach(tr => tr.stop()); displayAudioStream = null; }
   setBeatToRecorder(true);
 }
 
-async function startRecording() {
+function describeActiveVoiceChoice() {
+  const n = getCurrentNarrator();
+  if (customAudioEl) return `🎧 Áudio próprio (${document.getElementById('customAudioName').textContent || 'arquivo carregado'})`;
+  if (isGeminiActive()) return `✨ Gemini TTS — ${selectedGeminiVoice} (${n.name})`;
+  const v = getSelectedVoice();
+  const vName = v ? v.name : 'Voz padrão do navegador';
+  return `${n.icon} ${n.name} — <strong>${vName}</strong>`;
+}
+
+function openExportModal(alertMsg) {
+  const modal = document.getElementById('exportModal');
+  const info = document.getElementById('exportModalVoiceInfo');
+  const alertEl = document.getElementById('exportModalAlert');
+  info.innerHTML = `Áudio escolhido: ${describeActiveVoiceChoice()}` + (document.getElementById('chkBeat').checked ? ' + Trilha beat streetwear' : '');
+  if (alertMsg) {
+    alertEl.innerHTML = alertMsg;
+    alertEl.classList.add('show');
+  } else {
+    alertEl.classList.remove('show');
+    alertEl.textContent = '';
+  }
+  modal.classList.add('show');
+}
+
+function closeExportModal() {
+  document.getElementById('exportModal').classList.remove('show');
+}
+
+function handleRecordButtonClick() {
+  if (!window.MediaRecorder || !canvas.captureStream) {
+    document.getElementById('statusBox').textContent = 'Seu navegador não suporta gravação direta. Use Chrome ou Edge no computador para baixar o arquivo de vídeo.';
+    return;
+  }
+  const needsBrowserAudioCapture = !customAudioEl
+    && !isGeminiActive()
+    && document.getElementById('chkVoice').checked
+    && document.getElementById('chkCaptureNarrator').checked
+    && navigator.mediaDevices
+    && navigator.mediaDevices.getDisplayMedia;
+
+  if (needsBrowserAudioCapture) {
+    openExportModal('');
+  } else {
+    startRecording({ captureSystemVoice: false });
+  }
+}
+
+async function startRecording(opts) {
+  const options = opts || {};
+  closeExportModal();
   if (!window.MediaRecorder || !canvas.captureStream) {
     document.getElementById('statusBox').textContent = 'Seu navegador não suporta gravação direta. Use Chrome ou Edge no computador para baixar o arquivo de vídeo.';
     return;
@@ -2188,6 +2346,7 @@ async function startRecording() {
   animTime = 0;
   beatStep = 0;
   recordedChunks = [];
+  recordedAudioChunks = [];
 
   let capturedNarratorAudio = false;
   let usedGeminiStudioAudio = false;
@@ -2202,15 +2361,8 @@ async function startRecording() {
     }
   }
 
-  const wantNarratorCapture = !customAudioEl
-    && !usedGeminiStudioAudio
-    && document.getElementById('chkVoice').checked
-    && document.getElementById('chkCaptureNarrator').checked
-    && navigator.mediaDevices
-    && navigator.mediaDevices.getDisplayMedia;
-
-  if (wantNarratorCapture) {
-    document.getElementById('statusBox').innerHTML = '<strong>🎙 Passo rápido para gravar a voz do narrador:</strong> na janela que abriu, clique na aba <strong>Tela inteira</strong>, selecione sua tela e marque <strong>Também compartilhar o áudio do sistema</strong>.';
+  if (options.captureSystemVoice && !customAudioEl && !usedGeminiStudioAudio && navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia) {
+    document.getElementById('statusBox').innerHTML = '<strong>🎙 Aguardando seleção de áudio:</strong> escolha <strong>Tela inteira</strong> ou <strong>Esta guia</strong> e marque <strong>Compartilhar áudio</strong>.';
     try {
       displayAudioStream = await navigator.mediaDevices.getDisplayMedia({
         video: true,
@@ -2223,28 +2375,20 @@ async function startRecording() {
       });
       const audioTracks = displayAudioStream.getAudioTracks();
       if (audioTracks.length > 0) {
-        const audioOnly = new MediaStream(audioTracks);
-        displayAudioNode = audioCtx.createMediaStreamSource(audioOnly);
-        const sysGain = audioCtx.createGain();
-        sysGain.gain.value = 1.05;
-        displayAudioNode.connect(sysGain);
-        sysGain.connect(audioDest);
-        // Evita eco/duplicacao do beat (ele ja e capturado pelo audio da guia/sistema junto com o narrador)
-        setBeatToRecorder(false);
         capturedNarratorAudio = true;
       } else {
         displayAudioStream.getTracks().forEach(tr => tr.stop());
         displayAudioStream = null;
-        setBeatToRecorder(true);
+        openExportModal('<strong>⚠️ Faltou marcar a caixinha de áudio!</strong> Sem ela o navegador grava mudo. Clique em <strong>🎙 Iniciar Gravação com Voz</strong> novamente e lembre de marcar <strong>"Também compartilhar o áudio do sistema / da guia"</strong>.');
+        return;
       }
     } catch (err) {
-      setBeatToRecorder(true);
+      document.getElementById('statusBox').textContent = 'Gravação cancelada. Clique novamente em "Baixar Vídeo com o Áudio Escolhido" quando quiser gravar.';
+      return;
     }
-  } else {
-    setBeatToRecorder(true);
   }
 
-  if (document.getElementById('chkMic').checked && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+  if (!capturedNarratorAudio && document.getElementById('chkMic').checked && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
     try {
       micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
       micSourceNode = audioCtx.createMediaStreamSource(micStream);
@@ -2254,25 +2398,56 @@ async function startRecording() {
     }
   }
 
-  // Garante AudioContext rodando e primeiro frame desenhado antes de iniciar MediaRecorder
   if (audioCtx.state === 'suspended') {
     try { await audioCtx.resume(); } catch (e) {}
   }
   drawFrame();
 
   const fmt = pickBestRecordingFormat();
+  const audioFmt = pickBestAudioOnlyFormat();
   isRecording = true;
+
+  // Quando capturamos o audio da guia/sistema (Edge/Chrome), enviamos a faixa de audio DIRETO para o MediaRecorder (sem passar pelo Web Audio, evitando mudez no Chromium)
+  const finalAudioTracks = capturedNarratorAudio
+    ? displayAudioStream.getAudioTracks()
+    : audioDest.stream.getAudioTracks();
 
   const videoStream = canvas.captureStream(30);
   const combined = new MediaStream([
     ...videoStream.getVideoTracks(),
-    ...audioDest.stream.getAudioTracks()
+    ...finalAudioTracks
   ]);
 
   const recOpts = { videoBitsPerSecond: 6000000, audioBitsPerSecond: 128000 };
   if (fmt.mime) recOpts.mimeType = fmt.mime;
   recorder = new MediaRecorder(combined, recOpts);
   recorder.ondataavailable = e => { if (e.data && e.data.size > 0) recordedChunks.push(e.data); };
+
+  // Gravacao paralela so do audio escolhido para permitir baixar tambem o arquivo de audio separado
+  audioOnlyRecorder = null;
+  if (finalAudioTracks.length > 0) {
+    try {
+      const aOpts = { audioBitsPerSecond: 128000 };
+      if (audioFmt.mime) aOpts.mimeType = audioFmt.mime;
+      audioOnlyRecorder = new MediaRecorder(new MediaStream(finalAudioTracks), aOpts);
+      audioOnlyRecorder.ondataavailable = e => { if (e.data && e.data.size > 0) recordedAudioChunks.push(e.data); };
+      audioOnlyRecorder.onstop = () => {
+        if (!recordedAudioChunks.length) return;
+        const aType = audioFmt.mime ? audioFmt.mime.split(';')[0] : 'audio/webm';
+        const aName = `PURGATORY_Reels_Audio.${audioFmt.ext}`;
+        const aBlob = new Blob(recordedAudioChunks, { type: aType });
+        if (recordedAudioUrl) URL.revokeObjectURL(recordedAudioUrl);
+        recordedAudioUrl = URL.createObjectURL(aBlob);
+        const btnAudio = document.getElementById('btnDownloadAudioOnly');
+        btnAudio.href = recordedAudioUrl;
+        btnAudio.download = aName;
+        btnAudio.style.display = 'inline-flex';
+      };
+    } catch (e) {
+      audioOnlyRecorder = null;
+    }
+  }
+
   recorder.onstop = () => {
     cleanupCaptureStreams();
     const blobType = fmt.mime ? fmt.mime.split(';')[0] : 'video/webm';
@@ -2295,7 +2470,7 @@ async function startRecording() {
     dlAgain.href = recordedPreviewUrl;
     dlAgain.download = fileName;
     pvBox.style.display = 'flex';
-    document.getElementById('recordedPreviewTitle').textContent = `✅ Vídeo pronto (${fileName}) — dê Play abaixo para conferir o áudio:`;
+    document.getElementById('recordedPreviewTitle').textContent = `✅ Vídeo pronto (${fileName}) — dê Play abaixo para conferir o áudio escolhido:`;
 
     document.getElementById('recBadge').classList.remove('show');
     document.getElementById('btnRecord').disabled = false;
@@ -2303,27 +2478,45 @@ async function startRecording() {
     let audioSummary = 'com trilha beat streetwear';
     if (customAudioEl) audioSummary = 'com seu áudio próprio + trilha beat';
     else if (usedGeminiStudioAudio) audioSummary = `com voz de estúdio Gemini (${selectedGeminiVoice}) + trilha beat gravados direto no arquivo`;
-    else if (capturedNarratorAudio) audioSummary = 'com voz do narrador + trilha beat';
+    else if (capturedNarratorAudio) audioSummary = `com a voz escolhida (${(getSelectedVoice() && getSelectedVoice().name) || getCurrentNarrator().name}) + trilha beat gravados direto no arquivo`;
     else if (document.getElementById('chkMic').checked) audioSummary = 'com voz do microfone + trilha beat';
-    else if (document.getElementById('chkVoice').checked) audioSummary = 'com trilha beat (para gravar também a voz do narrador, ative a chave Gemini acima ou marque "Compartilhar áudio" na janela do navegador)';
 
-    document.getElementById('statusBox').innerHTML = `<strong>✅ Vídeo baixado!</strong> Arquivo <code>${fileName}</code> salvo em 1080×1920 (9:16) ${audioSummary}.`;
+    document.getElementById('statusBox').innerHTML = `<strong>✅ Vídeo baixado com áudio!</strong> Arquivo <code>${fileName}</code> salvo em 1080×1920 (9:16) ${audioSummary}.`;
   };
 
   document.getElementById('recBadge').classList.add('show');
   document.getElementById('btnRecord').disabled = true;
-  document.getElementById('statusBox').textContent = usedGeminiStudioAudio
-    ? `🔴 Gravando Reels 1080×1920 com voz de estúdio Gemini (${selectedGeminiVoice}) + trilha beat...`
+  document.getElementById('btnDownloadAudioOnly').style.display = 'none';
+  document.getElementById('statusBox').innerHTML = usedGeminiStudioAudio
+    ? `🔴 <strong>Gravando Reels 1080×1920</strong> com voz de estúdio Gemini (<strong>${selectedGeminiVoice}</strong>) + trilha beat...`
     : capturedNarratorAudio
-    ? '🔴 Gravando Reels 1080×1920 com voz do narrador + trilha beat... mantenha esta aba aberta até concluir todas as cenas.'
-    : '🔴 Gravando Reels 1080×1920 com trilha beat... mantenha esta aba aberta até finalizar o download automático.';
+    ? `🔴 <strong>Gravando Reels 1080×1920</strong> com a voz escolhida (<strong>${(getSelectedVoice() && getSelectedVoice().name) || getCurrentNarrator().name}</strong>) + trilha beat... mantenha esta aba aberta até o fim.`
+    : '🔴 <strong>Gravando Reels 1080×1920</strong> com trilha beat... mantenha esta aba aberta até finalizar o download automático.';
 
-  await startPlayback(true);
+  startAudioMeter(
+    finalAudioTracks,
+    usedGeminiStudioAudio
+      ? `🔊 Gravando voz ${selectedGeminiVoice} + beat:`
+      : capturedNarratorAudio
+      ? '🔊 Gravando voz escolhida + beat (sinal direto):'
+      : '🔊 Gravando trilha beat:'
+  );
+
   recorder.start(250);
+  if (audioOnlyRecorder) {
+    try { audioOnlyRecorder.start(250); } catch (e) {}
+  }
+  // Pequeno aquecimento de 220ms para nao cortar a primeira silaba da Cena 1
+  await new Promise(res => setTimeout(res, 220));
+  if (!isRecording) return;
+  await startPlayback(true);
 }
 
 function finishRecording() {
   isRecording = false;
+  if (audioOnlyRecorder && audioOnlyRecorder.state !== 'inactive') {
+    try { audioOnlyRecorder.stop(); } catch (e) {}
+  }
   if (recorder && recorder.state !== 'inactive') {
     recorder.stop();
   }
@@ -2382,7 +2575,13 @@ document.getElementById('btnRestart').onclick = () => {
   animTime = 0;
   startPlayback();
 };
-document.getElementById('btnRecord').onclick = startRecording;
+document.getElementById('btnRecord').onclick = handleRecordButtonClick;
+document.getElementById('btnModalCancel').onclick = closeExportModal;
+document.getElementById('btnModalBeatOnly').onclick = () => startRecording({ captureSystemVoice: false });
+document.getElementById('btnModalStartWithVoice').onclick = () => startRecording({ captureSystemVoice: true });
+document.getElementById('exportModal').addEventListener('click', e => {
+  if (e.target.id === 'exportModal') closeExportModal();
+});
 
 document.getElementById('progressBar').onclick = e => {
   const rect = e.currentTarget.getBoundingClientRect();
