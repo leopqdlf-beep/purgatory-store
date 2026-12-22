@@ -14,7 +14,13 @@ body{margin:0;min-height:100dvh;background:radial-gradient(ellipse at 50% 10%,#2
 .top p{margin:3px 0 0;font-size:12px;color:var(--muted)}
 .layout{width:min(1020px,100%);display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:start}
 .phone-wrap{display:flex;flex-direction:column;align-items:center;gap:10px;position:sticky;top:16px}
-.phone-frame{width:min(340px,88vw);aspect-ratio:9/16;background:#050505;border:2px solid #44231d;border-radius:18px;overflow:hidden;position:relative;box-shadow:0 24px 70px rgba(0,0,0,.85),0 0 40px rgba(237,43,24,.22)}
+.phone-frame{width:min(360px,90vw);aspect-ratio:9/16;background:#050505;border:3px solid #4e2720;border-radius:28px;overflow:hidden;position:relative;box-shadow:0 28px 80px rgba(0,0,0,.9),0 0 46px rgba(237,43,24,.26)}
+.phone-frame::before{content:'';position:absolute;top:8px;left:50%;transform:translateX(-50%);width:82px;height:14px;background:#000;border-radius:999px;z-index:6;pointer-events:none;border:1px solid #261b19}
+.phone-frame:fullscreen{border-radius:0;border:none;width:auto;height:100dvh;max-width:100vw;background:#000;display:flex;align-items:center;justify-content:center}
+.phone-frame:fullscreen::before{display:none}
+.phone-frame:fullscreen canvas#reelCanvas{height:100dvh;width:auto;max-width:100vw;aspect-ratio:9/16}
+.phone-tools{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;width:100%}
+.phone-tools .btn{padding:7px 11px;font-size:10px}
 canvas#reelCanvas{width:100%;height:100%;display:block}
 .rec-badge{display:none;position:absolute;top:14px;right:14px;background:rgba(237,43,24,.92);color:#fff;font-size:10px;font-weight:bold;letter-spacing:1.4px;text-transform:uppercase;padding:5px 10px;border-radius:999px;align-items:center;gap:6px;z-index:5}
 .rec-badge.show{display:inline-flex}
@@ -113,11 +119,15 @@ canvas#reelCanvas{width:100%;height:100%;display:block}
 
 <div class="layout">
 <div class="phone-wrap">
-<div class="phone-frame">
+<div class="phone-frame" id="phoneFrame">
 <canvas id="reelCanvas" width="1080" height="1920"></canvas>
 <div class="rec-badge" id="recBadge"><span class="rec-dot"></span> Gravando Reels</div>
 </div>
-<div id="formatMeta" style="font-size:11px;color:#9a9088">Formato Reels 9:16 • 1080×1920 HD • Leitura completa sincronizada</div>
+<div class="phone-tools">
+<button type="button" class="btn" id="btnFullscreenReel">⛶ Tela Cheia Reels</button>
+<button type="button" class="btn" id="btnToggleSafeZone">👁 Guia Instagram Reels</button>
+</div>
+<div id="formatMeta" style="font-size:11px;color:#9a9088">Formato Instagram Reels 9:16 • 1080×1920 HD • Legendas dinâmicas</div>
 </div>
 
 <div class="controls-panel">
@@ -134,6 +144,7 @@ canvas#reelCanvas{width:100%;height:100%;display:block}
 <label><input type="checkbox" id="chkCaptureNarrator" checked> Capturar voz do narrador ao baixar (áudio da aba/sistema)</label>
 <label><input type="checkbox" id="chkWaitSpeech" checked> Aguardar leitura completa de cada texto</label>
 <label><input type="checkbox" id="chkAdaptedScript" checked> Roteiro adaptado ao estilo do narrador</label>
+<label><input type="checkbox" id="chkReelsCaptions" checked> Legendas dinâmicas estilo Reels</label>
 <label><input type="checkbox" id="chkBeat" checked> Trilha beat streetwear</label>
 <label><input type="checkbox" id="chkMic"> Gravar minha voz (microfone) ao baixar</label>
 </div>
@@ -687,6 +698,8 @@ const embers = Array.from({ length: 64 }, (_, i) => ({
 // Estado da reproducao sincronizada com a narracao
 let isPlaying = false;
 let isRecording = false;
+let showInstagramSafeZone = false;
+let beatPulse = 0;
 let animTime = 0;
 let currentSceneIdx = 0;
 let sceneElapsed = 0;
@@ -762,6 +775,7 @@ function setBeatToRecorder(enabled) {
 }
 
 function playKick(t) {
+  beatPulse = 1.0;
   const osc = audioCtx.createOscillator();
   const g = audioCtx.createGain();
   osc.type = 'sine';
@@ -1557,83 +1571,232 @@ function drawBackground(t, sceneIdx) {
 }
 
 function drawTopBar(sceneIdx, sceneRatio) {
+  // Cabecalho limpo dentro da area segura do Instagram Reels (abaixo do topo 0..155px)
+  ctx.save();
   if (sceneIdx > 0 && sceneIdx < 6 && logoLoaded) {
-    const lw = 210, lh = lw * (logoImg.height / logoImg.width);
-    ctx.drawImage(logoImg, 64, 54, lw, lh);
+    const lw = 190, lh = lw * (logoImg.height / logoImg.width);
+    ctx.shadowColor = 'rgba(237,43,24,0.45)';
+    ctx.shadowBlur = 18;
+    ctx.drawImage(logoImg, 64, 146, lw, lh);
+    ctx.shadowBlur = 0;
   }
-  const segW = (W - 128 - (SCENES.length - 1) * 10) / SCENES.length;
-  for (let i = 0; i < SCENES.length; i++) {
-    const sx = 64 + i * (segW + 10);
-    ctx.fillStyle = 'rgba(255,255,255,0.16)';
-    roundRect(sx, 26, segW, 7, 4); ctx.fill();
-    let p = 0;
-    if (i < sceneIdx) p = 1;
-    else if (i === sceneIdx) p = sceneRatio;
-    if (p > 0) {
-      ctx.fillStyle = '#ed2b18';
-      roundRect(sx, 26, segW * p, 7, 4); ctx.fill();
-    }
-  }
+
+  // Pilula discreta "REELS • 01/07" no topo direito seguro
+  const tagText = `● REELS  0${sceneIdx + 1}/0${SCENES.length}`;
+  ctx.font = 'bold 21px Arial, sans-serif';
+  const tw = ctx.measureText(tagText).width + 34;
+  ctx.fillStyle = 'rgba(12, 10, 10, 0.72)';
+  ctx.strokeStyle = 'rgba(237, 43, 24, 0.65)';
+  ctx.lineWidth = 2;
+  roundRect(W - 64 - tw, 152, tw, 44, 22);
+  ctx.fill(); ctx.stroke();
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#ff9876';
+  ctx.fillText(tagText, W - 64 - tw / 2, 181);
+
+  // Linha fina de progresso continuo no estilo Reels no limite superior seguro
+  const overall = Math.min(1, (sceneIdx + sceneRatio) / SCENES.length);
+  ctx.fillStyle = 'rgba(255,255,255,0.12)';
+  ctx.fillRect(0, 10, W, 6);
+  const pg = ctx.createLinearGradient(0, 0, W, 0);
+  pg.addColorStop(0, '#ed2b18');
+  pg.addColorStop(1, '#ffb32c');
+  ctx.fillStyle = pg;
+  ctx.fillRect(0, 10, W * overall, 6);
+  ctx.restore();
 }
 
 function drawHeaderText(sc, localT) {
-  const a = easeOutCubic(localT / 0.45);
+  const a = easeOutCubic(localT / 0.36);
+  const punch = 1 + (1 - easeOutCubic(localT / 0.28)) * 0.14;
   ctx.save();
   ctx.globalAlpha = a;
-  const yOff = (1 - a) * 34;
+  const yOff = (1 - a) * 28;
+  ctx.translate(W / 2, 345 + yOff);
+  ctx.scale(punch, punch);
 
-  ctx.font = 'bold 26px Arial, sans-serif';
-  ctx.fillStyle = '#ff6a30';
+  // Kicker em pilula estilo Reels
+  ctx.font = 'bold 23px Arial, sans-serif';
+  const kw = ctx.measureText(sc.kicker).width + 44;
+  ctx.fillStyle = 'rgba(237, 43, 24, 0.20)';
+  ctx.strokeStyle = 'rgba(255, 106, 48, 0.75)';
+  ctx.lineWidth = 2;
+  roundRect(-kw / 2, -126, kw, 42, 21);
+  ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#ff8a5c';
   ctx.textAlign = 'center';
-  ctx.fillText(sc.kicker, W / 2, 238 + yOff);
+  ctx.fillText(sc.kicker, 0, -98);
 
-  ctx.font = 'italic 900 116px Impact, "Arial Narrow", sans-serif';
+  // Headline Impact forte + contorno para leitura instantanea em feed vertical
+  ctx.font = 'italic 900 104px Impact, "Arial Narrow", sans-serif';
+  ctx.lineWidth = 10;
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = 'rgba(0,0,0,0.85)';
+  ctx.strokeText(sc.headline[0], 0, 0);
   ctx.fillStyle = '#f5f2ed';
-  ctx.fillText(sc.headline[0], W / 2, 355 + yOff);
+  ctx.fillText(sc.headline[0], 0, 0);
 
+  ctx.strokeText(sc.headline[1], 0, 100);
   ctx.fillStyle = '#5a100b';
-  ctx.fillText(sc.headline[1], W / 2 + 6, 468 + 6 + yOff);
+  ctx.fillText(sc.headline[1], 5, 105);
   ctx.fillStyle = '#ed2b18';
-  ctx.fillText(sc.headline[1], W / 2, 468 + yOff);
+  ctx.fillText(sc.headline[1], 0, 100);
+  ctx.restore();
+}
+
+function drawReelsKaraokeCaption(sc, localT, sceneRatio, idx) {
+  const rawText = getSceneVoiceText(idx) || sc.caption;
+  const words = rawText.replace(/\s+/g, ' ').trim().split(' ').filter(Boolean);
+  if (!words.length) return;
+
+  const progress = Math.max(0, Math.min(0.999, speechActive ? Math.max(sceneRatio * 0.92, sceneSpeechProgress) : sceneRatio));
+  const activeWordIdx = Math.min(words.length - 1, Math.floor(progress * words.length));
+
+  // Agrupa em blocos dinamicos de 3-4 palavras (padrao viral de Instagram Reels / CapCut)
+  const chunks = [];
+  for (let i = 0; i < words.length; i += 4) {
+    chunks.push({ start: i, words: words.slice(i, i + 4) });
+  }
+  const activeChunk = chunks.find(ch => activeWordIdx >= ch.start && activeWordIdx < ch.start + ch.words.length) || chunks[chunks.length - 1];
+  const localWord = activeWordIdx - activeChunk.start;
+
+  // Posicionado na Zona Segura de Reels (y = 1445 — acima da legenda/audio do Instagram em 1560..1920!)
+  const centerY = 1445;
+  const font = '900 54px Impact, "Arial Black", Arial, sans-serif';
+  ctx.save();
+  ctx.font = font;
+  ctx.textBaseline = 'middle';
+
+  // Divide o bloco de 4 palavras em 1 ou 2 linhas curtas dentro de maxW = 800px (longe dos botoes laterais do Reels!)
+  const maxW = 800;
+  const rows = [];
+  let row = [];
+  let rowW = 0;
+  const spaceW = 18;
+  activeChunk.words.forEach((w, wi) => {
+    const upper = w.toUpperCase();
+    const ww = ctx.measureText(upper).width + 18;
+    if (row.length && rowW + spaceW + ww > maxW) {
+      rows.push(row);
+      row = [{ text: upper, isActive: wi === localWord, w: ww }];
+      rowW = ww;
+    } else {
+      row.push({ text: upper, isActive: wi === localWord, w: ww });
+      rowW += (row.length > 1 ? spaceW : 0) + ww;
+    }
+  });
+  if (row.length) rows.push(row);
+
+  // Fundo sutil flutuante por tras das palavras
+  const totalH = rows.length * 76 + 32;
+  const maxRowW = Math.max(...rows.map(r => r.reduce((s, it) => s + it.w, 0) + (r.length - 1) * spaceW));
+  ctx.fillStyle = 'rgba(8, 7, 7, 0.66)';
+  roundRect(W / 2 - maxRowW / 2 - 34, centerY - totalH / 2, maxRowW + 68, totalH, 22);
+  ctx.fill();
+
+  const startY = centerY - ((rows.length - 1) * 76) / 2;
+  rows.forEach((r, ri) => {
+    const rw = r.reduce((s, it) => s + it.w, 0) + (r.length - 1) * spaceW;
+    let curX = W / 2 - rw / 2;
+    const ry = startY + ri * 76;
+    r.forEach(item => {
+      const cx = curX + item.w / 2;
+      ctx.save();
+      ctx.translate(cx, ry);
+      if (item.isActive) {
+        const pop = 1.08 + Math.sin(animTime * 16) * 0.02;
+        ctx.scale(pop, pop);
+        ctx.fillStyle = '#ed2b18';
+        ctx.shadowColor = 'rgba(237, 43, 24, 0.75)';
+        ctx.shadowBlur = 22;
+        roundRect(-item.w / 2 - 4, -34, item.w + 8, 66, 12);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      }
+      ctx.textAlign = 'center';
+      ctx.lineWidth = 11;
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = '#050505';
+      ctx.strokeText(item.text, 0, 2);
+      ctx.fillStyle = item.isActive ? '#fff8d6' : '#ffffff';
+      ctx.fillText(item.text, 0, 2);
+      ctx.restore();
+      curX += item.w + spaceW;
+    });
+  });
+
+  // Assinatura discreta acima da barra inferior do Instagram
+  ctx.textBaseline = 'alphabetic';
+  ctx.textAlign = 'center';
+  ctx.font = 'bold 24px Arial, sans-serif';
+  ctx.fillStyle = 'rgba(245, 242, 237, 0.72)';
+  ctx.fillText('@PURGATORYSTORE  •  LINK NA BIO', W / 2, 1555);
   ctx.restore();
 }
 
 function drawCaptionBox(sc, localT, sceneRatio, idx) {
+  const chkReels = document.getElementById('chkReelsCaptions');
+  if (!chkReels || chkReels.checked) {
+    drawReelsKaraokeCaption(sc, localT, sceneRatio, idx);
+    return;
+  }
+
   const a = easeOutCubic((localT - 0.12) / 0.35);
   ctx.save();
   ctx.globalAlpha = a;
   const captionText = getSceneVoiceText(idx) || sc.caption;
-  const lines = wrapLines(captionText, W - 160, 'bold 33px Arial, sans-serif');
-  const boxH = lines.length * 44 + 72;
-  const boxY = H - boxH - 116;
+  const lines = wrapLines(captionText, 820, 'bold 31px Arial, sans-serif');
+  const boxH = lines.length * 40 + 56;
+  const boxY = 1525 - boxH;
 
-  ctx.fillStyle = 'rgba(10, 9, 9, 0.90)';
+  ctx.fillStyle = 'rgba(10, 9, 9, 0.88)';
   ctx.strokeStyle = 'rgba(237, 43, 24, 0.72)';
   ctx.lineWidth = 3;
-  roundRect(56, boxY, W - 112, boxH, 18);
+  roundRect(80, boxY, W - 160, boxH, 18);
   ctx.fill(); ctx.stroke();
 
-  ctx.fillStyle = '#ed2b18';
-  roundRect(56, boxY, 10, boxH, 5);
-  ctx.fill();
-
-  ctx.font = 'bold 33px Arial, sans-serif';
+  ctx.font = 'bold 31px Arial, sans-serif';
   ctx.fillStyle = '#f5f2ed';
   ctx.textAlign = 'center';
   lines.forEach((ln, i) => {
-    ctx.fillText(ln, W / 2, boxY + 52 + i * 44);
+    ctx.fillText(ln, W / 2, boxY + 46 + i * 40);
   });
+  ctx.restore();
+}
 
-  const barX = 96, barW = W - 192, barY = boxY + boxH - 22;
-  ctx.fillStyle = 'rgba(255,255,255,0.12)';
-  roundRect(barX, barY, barW, 6, 3); ctx.fill();
-  const fillP = speechActive ? Math.max(sceneRatio, sceneSpeechProgress) : sceneRatio;
-  ctx.fillStyle = '#ff6a1a';
-  roundRect(barX, barY, Math.max(12, barW * Math.min(1, fillP)), 6, 3); ctx.fill();
+function drawInstagramSafeZoneOverlay() {
+  if (!showInstagramSafeZone || isRecording) return;
+  ctx.save();
+  // Topo do Instagram Reels
+  ctx.fillStyle = 'rgba(255, 50, 50, 0.14)';
+  ctx.fillRect(0, 0, W, 140);
+  // Base (usuario, legenda e musica do Reels)
+  ctx.fillRect(0, 1580, W, H - 1580);
+  // Lateral direita (curtir, comentar, enviar)
+  ctx.fillRect(930, 1020, W - 930, 560);
 
-  ctx.font = 'bold 24px Arial, sans-serif';
-  ctx.fillStyle = 'rgba(245,242,237,0.55)';
-  ctx.fillText('@PURGATORYSTORE  •  +55 21 99337-1206', W / 2, H - 54);
+  ctx.strokeStyle = 'rgba(107, 232, 165, 0.85)';
+  ctx.lineWidth = 4;
+  ctx.setLineDash([16, 12]);
+  ctx.strokeRect(48, 144, 876, 1432);
+  ctx.setLineDash([]);
+
+  // Icones simulados do Instagram Reels para referencia visual
+  ctx.fillStyle = 'rgba(255,255,255,0.65)';
+  ctx.font = 'bold 34px Arial, sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText('Reels', 52, 86);
+  ctx.textAlign = 'center';
+  ['♥', '💬', '✈', '⋮'].forEach((ic, i) => {
+    ctx.font = '44px Arial, sans-serif';
+    ctx.fillText(ic, 1005, 1120 + i * 118);
+  });
+  ctx.textAlign = 'left';
+  ctx.font = 'bold 28px Arial, sans-serif';
+  ctx.fillText('@purgatorystore  •  Seguir', 52, 1690);
+  ctx.font = '24px Arial, sans-serif';
+  ctx.fillStyle = 'rgba(255,255,255,0.48)';
+  ctx.fillText('Área onde ficam legenda e áudio do Instagram (mantida livre!)', 52, 1742);
   ctx.restore();
 }
 
@@ -2120,9 +2283,33 @@ function drawFrame() {
   const lt = sceneElapsed;
   const sceneRatio = getCurrentSceneProgressRatio();
 
+  beatPulse *= 0.88;
   drawBackground(animTime, idx);
-  drawTopBar(idx, sceneRatio);
+
+  // Movimento de camera estilo Reels: punch-zoom no corte + pulso sutil no grave do beat + leve drift
+  const cutPunch = 1 + (1 - easeOutCubic(lt / 0.28)) * 0.065;
+  const bassZoom = 1 + beatPulse * 0.012;
+  const slowZoom = 1 + Math.min(0.025, lt * 0.003);
+  const camScale = cutPunch * bassZoom * slowZoom;
+
+  ctx.save();
+  ctx.translate(W / 2, H / 2);
+  ctx.scale(camScale, camScale);
+  ctx.translate(-W / 2, -H / 2);
+
   if (idx !== 0) drawHeaderText(sc, lt);
+
+  // Enquadramento seguro para Reels: centraliza os cards entre y=470 e y=1320 deixando a legenda Reels (y=1445) e icones do Instagram 100% livres
+  ctx.save();
+  if (idx !== 0 && idx !== 6) {
+    ctx.translate(W / 2, 910);
+    ctx.scale(0.86, 0.86);
+    ctx.translate(-W / 2, -960);
+  } else {
+    ctx.translate(W / 2, 820);
+    ctx.scale(0.92, 0.92);
+    ctx.translate(-W / 2, -900);
+  }
 
   if (sc.id === 'intro') drawSceneIntro(animTime, lt);
   else if (sc.id === 'launch') drawSceneLaunch(animTime, lt);
@@ -2131,8 +2318,20 @@ function drawFrame() {
   else if (sc.id === 'whatsapp') drawSceneWhatsapp(animTime, lt);
   else if (sc.id === 'admin') drawSceneAdmin(animTime, lt);
   else if (sc.id === 'outro') drawSceneOutro(animTime, lt);
+  ctx.restore();
+  ctx.restore();
 
+  // Flash cinetico rapido de transicao entre cenas (estilo edicao Reels)
+  if (lt < 0.22) {
+    ctx.save();
+    ctx.fillStyle = `rgba(255, 110, 45, ${(1 - lt / 0.22) * 0.22})`;
+    ctx.fillRect(0, 0, W, H);
+    ctx.restore();
+  }
+
+  drawTopBar(idx, sceneRatio);
   drawCaptionBox(sc, lt, sceneRatio, idx);
+  drawInstagramSafeZoneOverlay();
 
   const totalEst = getEstimatedTotalDuration();
   const overallRatio = Math.min(1, (idx + sceneRatio) / SCENES.length);
@@ -2239,8 +2438,11 @@ let meterRafId = null;
 
 function pickBestRecordingFormat() {
   const candidates = [
+    { mime: 'video/mp4;codecs=avc1.4d002a,mp4a.40.2', ext: 'mp4' },
+    { mime: 'video/mp4;codecs=avc1.640028,mp4a.40.2', ext: 'mp4' },
     { mime: 'video/mp4;codecs=avc1.42E01E,mp4a.40.2', ext: 'mp4' },
     { mime: 'video/mp4;codecs=avc1,mp4a.40.2', ext: 'mp4' },
+    { mime: 'video/mp4;codecs=h264,aac', ext: 'mp4' },
     { mime: 'video/mp4', ext: 'mp4' },
     { mime: 'video/webm;codecs=vp8,opus', ext: 'webm' },
     { mime: 'video/webm;codecs=vp9,opus', ext: 'webm' },
@@ -2451,7 +2653,7 @@ async function startRecording(opts) {
     ...finalAudioTracks
   ]);
 
-  const recOpts = { videoBitsPerSecond: 6000000, audioBitsPerSecond: 128000 };
+  const recOpts = { videoBitsPerSecond: 8000000, audioBitsPerSecond: 128000 };
   if (fmt.mime) recOpts.mimeType = fmt.mime;
   recorder = new MediaRecorder(combined, recOpts);
   recorder.ondataavailable = e => { if (e.data && e.data.size > 0) recordedChunks.push(e.data); };
@@ -2484,7 +2686,7 @@ async function startRecording(opts) {
   recorder.onstop = () => {
     cleanupCaptureStreams();
     const blobType = fmt.mime ? fmt.mime.split(';')[0] : 'video/webm';
-    const fileName = `PURGATORY_Reels_Apresentacao.${fmt.ext}`;
+    const fileName = `PURGATORY_Reels_Instagram.${fmt.ext}`;
     const blob = new Blob(recordedChunks, { type: blobType });
     if (recordedPreviewUrl) URL.revokeObjectURL(recordedPreviewUrl);
     recordedPreviewUrl = URL.createObjectURL(blob);
@@ -2651,6 +2853,23 @@ document.getElementById('chkAdaptedScript').addEventListener('change', () => {
   drawFrame();
   if (isPlaying) speakScene(currentSceneIdx);
 });
+document.getElementById('chkReelsCaptions').addEventListener('change', () => {
+  drawFrame();
+});
+document.getElementById('btnToggleSafeZone').onclick = () => {
+  showInstagramSafeZone = !showInstagramSafeZone;
+  document.getElementById('btnToggleSafeZone').style.borderColor = showInstagramSafeZone ? '#25d366' : '';
+  document.getElementById('btnToggleSafeZone').textContent = showInstagramSafeZone ? '👁 Ocultar Guia Instagram' : '👁 Guia Instagram Reels';
+  drawFrame();
+};
+document.getElementById('btnFullscreenReel').onclick = () => {
+  const frame = document.getElementById('phoneFrame');
+  if (!document.fullscreenElement) {
+    if (frame.requestFullscreen) frame.requestFullscreen().catch(() => {});
+  } else if (document.exitFullscreen) {
+    document.exitFullscreen().catch(() => {});
+  }
+};
 document.getElementById('chkVoice').addEventListener('change', e => {
   if (!e.target.checked) {
     stopSpeech();
