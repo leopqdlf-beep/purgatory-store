@@ -57,7 +57,13 @@ canvas#reelCanvas{width:100%;height:100%;display:block}
 .narrator-card .nc-head{display:flex;align-items:center;justify-content:space-between;gap:6px}
 .narrator-card .nc-title{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.7px;color:#fff;display:flex;align-items:center;gap:5px}
 .narrator-card .nc-tag{font-size:9px;text-transform:uppercase;letter-spacing:.7px;color:#ff8a62;background:rgba(237,43,24,.15);border:1px solid rgba(237,43,24,.35);padding:2px 6px;font-weight:700;white-space:nowrap}
+.narrator-card .nc-tag.soft{color:#7ff2b5;background:rgba(37,211,102,.14);border-color:rgba(37,211,102,.38)}
 .narrator-card .nc-meta{font-size:10px;color:#b7aea6;line-height:1.35}
+.narrator-group-title{grid-column:1/-1;font-size:10px;text-transform:uppercase;letter-spacing:1.6px;color:#ff8a62;font-weight:800;margin:4px 0 0;padding-top:6px;border-top:1px solid #261e1c}
+.narrator-group-title:first-child{margin-top:0;padding-top:0;border-top:none;color:#7ff2b5}
+.preview-box{background:#0b0b0b;border:1px solid #2c4a39;padding:12px;display:flex;flex-direction:column;gap:10px}
+.preview-box-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12px;color:#7ff2b5;font-weight:bold}
+.preview-box video{width:100%;max-height:360px;background:#000;border-radius:10px;border:1px solid #2a2422}
 .voice-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .voice-row select{flex:1;min-width:200px;background:#070707;border:1px solid #3c302c;color:#f5f2ed;padding:9px 10px;font:inherit;font-size:12px}
 .voice-sliders{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -94,11 +100,12 @@ canvas#reelCanvas{width:100%;height:100%;display:block}
 <button type="button" class="btn primary" id="btnPlay">▶ Reproduzir Animação</button>
 <button type="button" class="btn" id="btnPause">⏸ Pausar</button>
 <button type="button" class="btn" id="btnRestart">↺ Reiniciar</button>
-<button type="button" class="btn green" id="btnRecord">⬇ Gravar e Baixar Vídeo (.webm)</button>
+<button type="button" class="btn green" id="btnRecord">⬇ Gravar e Baixar Vídeo (com Áudio)</button>
 </div>
 
 <div class="toggles">
 <label><input type="checkbox" id="chkVoice" checked> Narração automática</label>
+<label><input type="checkbox" id="chkCaptureNarrator" checked> Capturar voz do narrador ao baixar (áudio da aba/sistema)</label>
 <label><input type="checkbox" id="chkWaitSpeech" checked> Aguardar leitura completa de cada texto</label>
 <label><input type="checkbox" id="chkAdaptedScript" checked> Roteiro adaptado ao estilo do narrador</label>
 <label><input type="checkbox" id="chkBeat" checked> Trilha beat streetwear</label>
@@ -107,7 +114,7 @@ canvas#reelCanvas{width:100%;height:100%;display:block}
 
 <div class="voice-box">
 <div class="voice-box-head">
-<h3>Escolher <span>Narradores (Cinema &amp; Dublagem)</span></h3>
+<h3>Escolher <span>Narradores (Vozes Suaves &amp; Cinema)</span></h3>
 <span class="voice-count-pill" id="voiceCountPill">Carregando vozes...</span>
 </div>
 
@@ -146,7 +153,15 @@ Dica: com <strong>Aguardar leitura completa</strong> ativado, cada cena só avan
 </div>
 
 <div class="status-box" id="statusBox">
-Escolha um <strong>Narrador</strong> acima e clique em <strong>▶ Reproduzir Animação</strong>. A animação agora acompanha o ritmo da voz para concluir 100% do texto de cada cena sem cortes.
+Escolha um <strong>Narrador suave ou estilo cinema</strong> acima e clique em <strong>▶ Reproduzir Animação</strong>. Ao clicar em <strong>⬇ Gravar e Baixar Vídeo</strong>, o arquivo sai com áudio em <strong>MP4/WebM</strong> — e você pode marcar <strong>Compartilhar áudio</strong> na janela do navegador para gravar também a voz do narrador dentro do vídeo.
+</div>
+
+<div class="preview-box" id="recordedPreviewBox" style="display:none">
+<div class="preview-box-head">
+<span id="recordedPreviewTitle">✅ Vídeo gravado com áudio — teste aqui abaixo:</span>
+<a id="btnDownloadAgain" class="btn green" style="padding:7px 12px;text-decoration:none" download="PURGATORY_Reels_Apresentacao.mp4">⬇ Baixar novamente</a>
+</div>
+<video id="recordedPreviewVideo" controls playsinline></video>
 </div>
 
 <div>
@@ -161,15 +176,155 @@ const LOGO_DATA_URI = "./logo.png";
 
 const NARRATORS = [
   {
+    id: 'suave_fem',
+    group: 'soft',
+    icon: '🕊',
+    tag: 'Voz Suave',
+    name: 'Voz Feminina Suave',
+    desc: 'Doce, serena e natural, leitura leve sem pressa',
+    gender: 'female',
+    preferredVoices: ['Francisca', 'Manuela', 'Brenda', 'Giovanna', 'Maria'],
+    rate: 0.94,
+    pitch: 1.02,
+    pauseMs: 260,
+    sample: 'Olá. Conheça a Purgatory, um site criado com cuidado para atender seus clientes com leveza, estilo e praticidade.',
+    scripts: [
+      'Conheça como o site e o sistema da Purgatory foram criados para atender seus clientes com leveza, estilo e praticidade.',
+      'A loja conta com uma área exclusiva de lançamentos, contagem regressiva ao vivo e lista VIP direto pelo WhatsApp.',
+      'Na vitrine, tudo flui com facilidade. O cliente filtra por categoria, escolhe o tamanho ideal e adiciona na sacola em poucos toques.',
+      'No momento do pagamento, a experiência é simples e segura: Pix com QR Code automático, cartão parcelado, busca de CEP e cupons de uso único por pessoa.',
+      'Logo após finalizar o pedido, uma mensagem automática de confirmação segue para o WhatsApp oficial, integrado ao vídeo lookbook e ao Instagram.',
+      'Nos bastidores, o painel administrativo protegido por senha facilita sua rotina. Você atualiza produtos, fotos, cores, cupons e confirma pedidos com um clique.',
+      'Purgatory. Uma loja completa, feita com cuidado para atender e vender todos os dias. Acesse agora e vista sua rebeldia.'
+    ]
+  },
+  {
+    id: 'suave_masc',
+    group: 'soft',
+    icon: '🌙',
+    tag: 'Voz Suave',
+    name: 'Locutor Masculino Suave',
+    desc: 'Voz masculina calma, limpa e acolhedora',
+    gender: 'male',
+    preferredVoices: ['Fabio', 'Fábio', 'Antonio', 'Valerio', 'Valério', 'Nicolau', 'Daniel'],
+    rate: 0.93,
+    pitch: 0.96,
+    pauseMs: 260,
+    sample: 'Bem-vindo à Purgatory. Uma experiência digital pensada nos detalhes para atender bem e vender com naturalidade.',
+    scripts: [
+      'Bem-vindo à Purgatory. Veja como o site e o sistema foram pensados nos detalhes para atender bem e vender com naturalidade.',
+      'O espaço de lançamentos prepara o próximo drop com contagem regressiva ao vivo e lista VIP direto no WhatsApp.',
+      'Na vitrine interativa, cada cliente navega com conforto, filtra categorias, escolhe o tamanho e monta a sacola em segundos.',
+      'Na hora de finalizar, tudo funciona sem esforço. Pix com QR Code automático, cartão parcelado, CEP preenchido na hora e cupons com limite único por pessoa.',
+      'Assim que o pagamento é feito, a confirmação automática chega ao WhatsApp oficial da loja, ao lado do vídeo lookbook e do Instagram.',
+      'Por trás da loja, o painel administrativo protegido por senha organiza tudo para você: produtos, fotos, cores, cupons e confirmação de pedidos em um clique.',
+      'Purgatory. Presença, qualidade e um sistema completo feito para encantar seus clientes. Acesse agora e vista sua rebeldia.'
+    ]
+  },
+  {
+    id: 'aconchegante',
+    group: 'soft',
+    icon: '☁️',
+    tag: 'Voz Suave',
+    name: 'Narradora Aconchegante',
+    desc: 'Tom tranquilo, próximo e delicado, ritmo pausado',
+    gender: 'female',
+    preferredVoices: ['Thalita', 'Giovanna', 'Leila', 'Elza', 'Francisca'],
+    rate: 0.90,
+    pitch: 0.98,
+    pauseMs: 290,
+    sample: 'Que bom ter você por aqui. Vou te mostrar como o site da Purgatory torna cada compra muito mais simples.',
+    scripts: [
+      'Que bom ter você por aqui. Conheça como o site da Purgatory foi preparado para acolher seus clientes e facilitar cada compra.',
+      'Para quem acompanha cada novidade, existe uma área de lançamentos com contagem regressiva ao vivo e lista VIP no WhatsApp.',
+      'Explorar as peças é super simples: filtros claros por categoria, tamanhos do P ao GG e sacola rápida no celular ou no computador.',
+      'Na hora de pagar, você oferece liberdade e confiança com Pix automático, cartão parcelado, busca de CEP e cupons exclusivos de um uso por pessoa.',
+      'Depois do pedido, uma mensagem automática confirma tudo no WhatsApp oficial, conectado ao vídeo lookbook e ao perfil no Instagram.',
+      'E para cuidar da loja com calma, o painel administrativo com senha permite editar produtos, fotos, cores, cupons e aprovar pedidos facilmente.',
+      'Purgatory. Uma loja pensada para atender com carinho e vender com identidade. Acesse agora e vista sua rebeldia.'
+    ]
+  },
+  {
+    id: 'podcast',
+    group: 'soft',
+    icon: '🎧',
+    tag: 'Voz Suave',
+    name: 'Podcast / Conversa Calma',
+    desc: 'Natural e relaxada, como uma conversa de estúdio',
+    gender: 'any',
+    preferredVoices: ['Antonio', 'Thalita', 'Fabio', 'Fábio', 'Francisca', 'Google'],
+    rate: 0.95,
+    pitch: 0.97,
+    pauseMs: 250,
+    sample: 'Sabe quando uma loja online funciona de verdade? É exatamente isso que o sistema da Purgatory entrega.',
+    scripts: [
+      'Sabe quando um site funciona de verdade e dá gosto de comprar? É exatamente isso que o sistema da Purgatory foi feito para entregar.',
+      'Logo de cara, tem área de lançamentos com contagem regressiva ao vivo e lista VIP no WhatsApp para avisar quem quer garantir primeiro.',
+      'Na vitrine, o cliente encontra tudo sem perder tempo: filtra a categoria, escolhe o tamanho e coloca na sacola em segundos.',
+      'No checkout, zero dor de cabeça. Pix com QR Code e copia e cola automático, cartão parcelado, CEP automático e cupons com uso único por pessoa.',
+      'Fechou o pedido, o próprio sistema monta a confirmação automática no WhatsApp da loja, além do vídeo lookbook e do Instagram integrado.',
+      'E você gerencia tudo pelo painel admin com senha: troca fotos, preços, textos, cores, cupons e confirma pagamentos em um clique.',
+      'Purgatory. Simples de usar, bonito de ver e pronto para vender. Acesse agora e vista sua rebeldia.'
+    ]
+  },
+  {
+    id: 'fashion',
+    group: 'soft',
+    icon: '✨',
+    tag: 'Voz Suave',
+    name: 'Editorial Fashion Suave',
+    desc: 'Feminina elegante, moderna e suave',
+    gender: 'female',
+    preferredVoices: ['Manuela', 'Brenda', 'Yara', 'Leticia', 'Letícia', 'Francisca'],
+    rate: 0.97,
+    pitch: 1.04,
+    pauseMs: 230,
+    sample: 'Streetwear com identidade e suavidade em cada detalhe. Conheça o novo site da Purgatory.',
+    scripts: [
+      'Mais do que uma vitrine, a Purgatory entrega uma experiência streetwear elegante, moderna e feita para vender de verdade.',
+      'O próximo drop ganha destaque com contagem regressiva ao vivo e lista VIP exclusiva direto no WhatsApp.',
+      'Navegar pela coleção é leve e instantâneo: filtros inteligentes, seleção de tamanhos do P ao GG e sacola rápida em qualquer tela.',
+      'Na finalização, praticidade total. Pix com QR Code automático, cartão parcelado, CEP preenchido na hora e cupons com limite único por pessoa.',
+      'E o atendimento continua impecável no WhatsApp oficial com confirmação automática, integrado ao vídeo lookbook e ao perfil no Instagram.',
+      'Nos bastidores, o painel admin protegido por senha permite renovar a coleção, fotos, cores, cupons e aprovar pedidos com um único toque.',
+      'Purgatory. Identidade, atitude e performance no mesmo lugar. Acesse a loja e vista sua rebeldia.'
+    ]
+  },
+  {
+    id: 'comercial',
+    group: 'soft',
+    icon: '🎙',
+    tag: 'Voz Suave',
+    name: 'Narradora Comercial',
+    desc: 'Feminina clara, articulada e agradável',
+    gender: 'female',
+    preferredVoices: ['Leticia', 'Letícia', 'Francisca', 'Maria', 'Thalita'],
+    rate: 0.99,
+    pitch: 1.00,
+    pauseMs: 220,
+    sample: 'Conheça a loja online da Purgatory, pensada para oferecer uma compra rápida, suave e segura.',
+    scripts: [
+      'Conheça a experiência digital da Purgatory. Um site moderno e completo, feito para atender seus clientes com praticidade e estilo.',
+      'A página de lançamentos destaca o próximo drop com contagem regressiva ao vivo e inscrição rápida na lista VIP pelo WhatsApp.',
+      'No catálogo interativo, é fácil filtrar categorias, selecionar o tamanho certo e montar a sacola em poucos cliques, no celular ou no computador.',
+      'O pagamento foi pensado para facilitar a compra: Pix com QR Code automático, cartão parcelado, preenchimento de CEP e cupons exclusivos de uso único por cliente.',
+      'Logo após o pedido, o cliente envia a confirmação automática para o WhatsApp oficial da loja, que também conta com vídeo lookbook e Instagram integrados.',
+      'Para gerenciar tudo com tranquilidade, o painel administrativo com senha permite atualizar produtos, fotos, cores, cupons e confirmar pedidos em segundos.',
+      'Purgatory. Atendimento ágil, visual marcante e sistema pronto para vender todos os dias. Acesse agora e vista sua rebeldia.'
+    ]
+  },
+  {
     id: 'genio',
+    group: 'cinema',
     icon: '🦾',
     tag: 'Cinema Tech',
     name: 'Gênio Tech Irônico',
     desc: 'Confiante, espirituoso e afiado no ritmo de herói bilionário',
     gender: 'male',
-    rate: 1.03,
-    pitch: 0.96,
-    pauseMs: 180,
+    preferredVoices: ['Donato', 'Antonio', 'Daniel', 'Julio', 'Júlio'],
+    rate: 1.01,
+    pitch: 0.97,
+    pauseMs: 200,
     sample: 'Deixa eu adivinhar: achou que era só mais uma lojinha comum? Errado. A Purgatory foi feita para vender em outro nível.',
     scripts: [
       'Deixa eu adivinhar: você achou que era só mais uma lojinha comum na internet. Errado. O site da Purgatory foi construído como uma máquina de vendas com atitude própria.',
@@ -183,14 +338,16 @@ const NARRATORS = [
   },
   {
     id: 'ia',
+    group: 'cinema',
     icon: '🤖',
     tag: 'IA Futurista',
     name: 'IA de Armadura',
     desc: 'Elegante, calmo e preciso como um assistente de alta tecnologia',
     gender: 'male',
-    rate: 0.98,
-    pitch: 1.04,
-    pauseMs: 240,
+    preferredVoices: ['Valerio', 'Valério', 'Fabio', 'Fábio', 'Nicolau', 'Antonio'],
+    rate: 0.96,
+    pitch: 1.01,
+    pauseMs: 250,
     sample: 'Sistemas inicializados. Apresentando a arquitetura digital da Purgatory, projetada com precisão para vender.',
     scripts: [
       'Sistemas inicializados. Apresentando a arquitetura digital da Purgatory, projetada com precisão para atender clientes e converter vendas.',
@@ -204,14 +361,16 @@ const NARRATORS = [
   },
   {
     id: 'vigilante',
+    group: 'cinema',
     icon: '🦇',
     tag: 'Sombrio',
     name: 'Vigilante Sombrio',
-    desc: 'Voz bem grave, intensa, pausada e cinematográfica',
+    desc: 'Voz grave, intensa, pausada e cinematográfica',
     gender: 'male',
-    rate: 0.86,
-    pitch: 0.62,
-    pauseMs: 300,
+    preferredVoices: ['Humberto', 'Julio', 'Júlio', 'Antonio', 'Daniel'],
+    rate: 0.89,
+    pitch: 0.80,
+    pauseMs: 290,
     sample: 'Na escuridão do comum, apenas quem tem identidade sobrevive. Isso é Purgatory.',
     scripts: [
       'Na escuridão do comum, apenas quem tem identidade sobrevive. O site da Purgatory nasceu para impor presença e atender cada cliente sem falhas.',
@@ -225,14 +384,16 @@ const NARRATORS = [
   },
   {
     id: 'trailer',
+    group: 'cinema',
     icon: '🎬',
     tag: 'Épico',
     name: 'Trailer de Cinema',
     desc: 'Locução grandiosa de blockbuster com pausas dramáticas',
     gender: 'male',
-    rate: 0.90,
-    pitch: 0.70,
-    pauseMs: 280,
+    preferredVoices: ['Humberto', 'Antonio', 'Fabio', 'Fábio', 'Daniel'],
+    rate: 0.91,
+    pitch: 0.84,
+    pauseMs: 270,
     sample: 'Prepare-se para conhecer uma nova era no streetwear digital. Este é o site oficial da Purgatory.',
     scripts: [
       'Prepare-se para conhecer uma nova era no streetwear digital. Este é o site oficial da Purgatory, feito para atender e vender com impacto.',
@@ -242,90 +403,6 @@ const NARRATORS = [
       'Cada compra ganha atendimento imediato. Mensagem automática no WhatsApp oficial, vídeo lookbook em destaque e Instagram integrado.',
       'No comando da operação, um painel administrativo protegido por senha. Edite produtos, fotos, cores, cupons e confirme pagamentos com apenas um clique.',
       'Purgatory. Mais do que estilo, um sistema completo pronto para dominar. Acesse agora e vista sua rebeldia.'
-    ]
-  },
-  {
-    id: 'anime',
-    icon: '⚡',
-    tag: 'Ação / Anime',
-    name: 'Dublagem Ação',
-    desc: 'Ritmo vibrante, empolgado e dinâmico no estilo dublagem de ação',
-    gender: 'any',
-    rate: 1.12,
-    pitch: 1.08,
-    pauseMs: 140,
-    sample: 'Atenção! Chegou o site oficial da Purgatory, criado para turbinar suas vendas com muita atitude!',
-    scripts: [
-      'Atenção! Chegou o site oficial da Purgatory, criado do zero para elevar o atendimento e turbinar suas vendas com muita atitude!',
-      'Olha esse poder: área exclusiva de lançamentos com contagem regressiva ao vivo e lista VIP direto no WhatsApp para ninguém perder o próximo drop!',
-      'Na vitrine é velocidade pura! Filtra a categoria, escolhe o tamanho do P ao GG e coloca na sacola em segundos, no celular ou no PC!',
-      'Na hora de pagar não tem enrolação! Pix com QR Code e copia e cola na hora, cartão parcelado, CEP automático e cupons com trava de um uso por pessoa!',
-      'Finalizou o pedido? A confirmação automática já voa pro WhatsApp oficial da loja, junto com o vídeo lookbook e o Instagram!',
-      'E o segredo nos bastidores é o painel admin com senha! Você troca produtos, fotos, preços, cores, cupons e aprova pedidos com um clique!',
-      'Purgatory está em outro nível! Uma loja completa feita para vencer. Acesse agora e vista sua rebeldia!'
-    ]
-  },
-  {
-    id: 'streetwear',
-    icon: '🔥',
-    tag: 'Urbano',
-    name: 'Locutor Streetwear',
-    desc: 'Voz grave, firme e direta com pegada de marca urbana',
-    gender: 'male',
-    rate: 0.96,
-    pitch: 0.78,
-    pauseMs: 210,
-    sample: 'Purgatory. Um site completo, criado para atender seus clientes e vender com atitude.',
-    scripts: [
-      'Conheça como o site e o sistema da Purgatory foram criados para atender seus clientes. Uma loja completa, feita para vender com atitude.',
-      'A loja traz uma área exclusiva de lançamentos com contagem regressiva ao vivo. Seus clientes entram na lista VIP direto pelo WhatsApp.',
-      'Na vitrine interativa, o cliente filtra por categoria, escolhe o tamanho ideal e adiciona na sacola em segundos. Tudo pensado para celular e computador.',
-      'Na hora de pagar, o sistema gera Pix com QR Code e copia e cola automático, além de cartão parcelado e busca de CEP. Também possui cupons de desconto com limite de uso único por pessoa.',
-      'Assim que o pedido é fechado, uma mensagem automática de confirmação segue para o WhatsApp oficial da loja. Tudo integrado ao vídeo lookbook e ao Instagram.',
-      'Por trás da loja, o painel administrativo protegido por senha dá controle total. Você altera textos, cores, fotos, produtos, cupons e confirma pagamentos com um clique.',
-      'Purgatory. Um site completo, criado para atender e vender com identidade própria. Acesse agora e vista sua rebeldia!'
-    ]
-  },
-  {
-    id: 'comercial',
-    icon: '🎙',
-    tag: 'Comercial',
-    name: 'Narradora Comercial',
-    desc: 'Voz feminina clara, natural e acolhedora',
-    gender: 'female',
-    rate: 1.00,
-    pitch: 1.02,
-    pauseMs: 200,
-    sample: 'Conheça a loja online da Purgatory, pensada para oferecer uma compra rápida e segura.',
-    scripts: [
-      'Conheça a experiência digital da Purgatory. Um site moderno e completo, feito para atender seus clientes com praticidade e estilo.',
-      'A página de lançamentos destaca o próximo drop com contagem regressiva ao vivo e inscrição rápida na lista VIP pelo WhatsApp.',
-      'No catálogo interativo, é fácil filtrar categorias, selecionar o tamanho certo e montar a sacola em poucos cliques, no celular ou no computador.',
-      'O pagamento foi pensado para facilitar a compra: Pix com QR Code automático, cartão parcelado, preenchimento de CEP e cupons exclusivos de uso único por cliente.',
-      'Logo após o pedido, o cliente envia a confirmação automática para o WhatsApp oficial da loja, que também conta com vídeo lookbook e Instagram integrados.',
-      'Para gerenciar tudo com tranquilidade, o painel administrativo com senha permite atualizar produtos, fotos, cores, cupons e confirmar pedidos em segundos.',
-      'Purgatory. Atendimento ágil, visual marcante e sistema pronto para vender todos os dias. Acesse agora e vista sua rebeldia.'
-    ]
-  },
-  {
-    id: 'fashion',
-    icon: '✨',
-    tag: 'Editorial',
-    name: 'Voz Fashion',
-    desc: 'Feminina leve, moderna e envolvente',
-    gender: 'female',
-    rate: 1.03,
-    pitch: 1.12,
-    pauseMs: 190,
-    sample: 'Streetwear com identidade e experiência digital completa. Acesse a Purgatory e garanta o seu drop.',
-    scripts: [
-      'Mais do que uma vitrine, a Purgatory entrega uma experiência streetwear completa. Design marcante e um sistema feito para vender de verdade.',
-      'O próximo drop ganha destaque com contagem regressiva ao vivo e lista VIP exclusiva direto no WhatsApp.',
-      'Navegar pela coleção é leve e instantâneo: filtros inteligentes, seleção de tamanhos do P ao GG e sacola rápida em qualquer tela.',
-      'Na finalização, praticidade total. Pix com QR Code automático, cartão parcelado, CEP preenchido na hora e cupons com limite único por pessoa.',
-      'E o atendimento continua impecável no WhatsApp oficial com confirmação automática, integrado ao vídeo lookbook e ao perfil no Instagram.',
-      'Nos bastidores, o painel admin protegido por senha permite renovar a coleção, fotos, cores, cupons e aprovar pedidos com um único toque.',
-      'Purgatory. Identidade, atitude e performance no mesmo lugar. Acesse a loja e vista sua rebeldia.'
     ]
   }
 ];
@@ -453,20 +530,43 @@ const FINAL_END_HOLD = 0.95;
 let audioCtx = null;
 let masterGain = null;
 let audioDest = null;
+let keepAliveOsc = null;
+let masterConnectedToDest = true;
 let beatTimer = null;
 let beatStep = 0;
 
-function ensureAudio() {
+async function ensureAudio() {
   if (!audioCtx) {
     const AC = window.AudioContext || window.webkitAudioContext;
     audioCtx = new AC();
     masterGain = audioCtx.createGain();
-    masterGain.gain.value = 0.24;
+    masterGain.gain.value = 0.42;
     audioDest = audioCtx.createMediaStreamDestination();
     masterGain.connect(audioCtx.destination);
     masterGain.connect(audioDest);
+    masterConnectedToDest = true;
+
+    // Sinal continuo quase inaudivel para impedir que o MediaRecorder descarte a faixa de audio
+    keepAliveOsc = audioCtx.createOscillator();
+    const tinyGain = audioCtx.createGain();
+    keepAliveOsc.frequency.value = 24;
+    tinyGain.gain.value = 0.00002;
+    keepAliveOsc.connect(tinyGain);
+    tinyGain.connect(audioDest);
+    keepAliveOsc.start();
   }
-  if (audioCtx.state === 'suspended') audioCtx.resume();
+  if (audioCtx.state === 'suspended') {
+    try { await audioCtx.resume(); } catch (e) {}
+  }
+}
+
+function setBeatToRecorder(enabled) {
+  if (!masterGain || !audioDest) return;
+  if (enabled && !masterConnectedToDest) {
+    try { masterGain.connect(audioDest); masterConnectedToDest = true; } catch (e) {}
+  } else if (!enabled && masterConnectedToDest) {
+    try { masterGain.disconnect(audioDest); masterConnectedToDest = false; } catch (e) {}
+  }
 }
 
 function playKick(t) {
@@ -530,8 +630,8 @@ function startBeat() {
   ensureAudio();
   stopBeat();
   const notes = [55, 55, 65.41, 49];
-  beatTimer = setInterval(() => {
-    if (!isPlaying || !document.getElementById('chkBeat').checked) return;
+  const tick = () => {
+    if (!isPlaying || !document.getElementById('chkBeat').checked || !audioCtx) return;
     const now = audioCtx.currentTime + 0.02;
     const s = beatStep % 16;
     if (s === 0 || s === 6 || s === 10) playKick(now);
@@ -539,7 +639,9 @@ function startBeat() {
     if (s % 2 === 0 || s === 15) playHat(now, s % 4 === 2);
     if (s === 0 || s === 8) playDarkPad(now, notes[Math.floor(beatStep / 16) % notes.length]);
     beatStep++;
-  }, 155);
+  };
+  tick();
+  beatTimer = setInterval(tick, 155);
 }
 
 function stopBeat() {
@@ -548,7 +650,7 @@ function stopBeat() {
 
 // Narradores & Vozes Web Speech API (pt-BR) + Audio Proprio
 let availableVoices = [];
-let selectedNarratorId = localStorage.getItem('purgatory_reels_narrator_v2') || 'genio';
+let selectedNarratorId = localStorage.getItem('purgatory_reels_narrator_v3') || 'suave_fem';
 let selectedVoiceURI = localStorage.getItem('purgatory_reels_voice') || '';
 let customAudioEl = null;
 let customAudioSrcNode = null;
@@ -603,10 +705,22 @@ function splitSentences(text) {
   return (matches || [cleaned]).map(s => s.trim()).filter(Boolean);
 }
 
-function pickBestVoiceForGender(gender) {
+function pickBestVoiceForNarrator(narrator) {
   const ptBR = availableVoices.filter(v => /pt[-_]BR/i.test(v.lang));
   const pool = ptBR.length ? ptBR : availableVoices.filter(v => /^pt/i.test(v.lang));
   if (!pool.length) return availableVoices[0] || null;
+
+  if (narrator && Array.isArray(narrator.preferredVoices)) {
+    for (const kw of narrator.preferredVoices) {
+      const rx = new RegExp(kw, 'i');
+      const neural = pool.find(v => /Online|Natural/i.test(v.name) && rx.test(v.name));
+      if (neural) return neural;
+      const match = pool.find(v => rx.test(v.name));
+      if (match) return match;
+    }
+  }
+
+  const gender = narrator ? narrator.gender : 'any';
   if (gender === 'male') {
     return pool.find(v => /Online|Natural/i.test(v.name) && MALE_VOICE_RE.test(v.name))
       || pool.find(v => MALE_VOICE_RE.test(v.name))
@@ -620,7 +734,7 @@ function pickBestVoiceForGender(gender) {
       || pool[0];
   }
   return pool.find(v => /Online|Natural/i.test(v.name))
-    || pool.find(v => /Google|Antonio|Francisca|Thalita|Daniel/i.test(v.name))
+    || pool.find(v => /Google|Francisca|Antonio|Thalita|Fabio/i.test(v.name))
     || pool[0];
 }
 
@@ -666,7 +780,7 @@ function populateVoices() {
   if (selectedVoiceURI && availableVoices.some(v => v.voiceURI === selectedVoiceURI)) {
     sel.value = selectedVoiceURI;
   } else {
-    const preferred = pickBestVoiceForGender(getCurrentNarrator().gender);
+    const preferred = pickBestVoiceForNarrator(getCurrentNarrator());
     if (preferred) {
       selectedVoiceURI = preferred.voiceURI;
       sel.value = selectedVoiceURI;
@@ -815,7 +929,7 @@ function speakScene(idx) {
 function selectNarrator(id, playPreview, forceVoicePick) {
   const n = NARRATORS.find(item => item.id === id) || NARRATORS[0];
   selectedNarratorId = n.id;
-  try { localStorage.setItem('purgatory_reels_narrator_v2', n.id); } catch (e) {}
+  try { localStorage.setItem('purgatory_reels_narrator_v3', n.id); } catch (e) {}
 
   document.querySelectorAll('.narrator-card').forEach(card => {
     card.classList.toggle('active', card.dataset.id === n.id);
@@ -823,7 +937,7 @@ function selectNarrator(id, playPreview, forceVoicePick) {
 
   const hasValidSaved = selectedVoiceURI && availableVoices.some(v => v.voiceURI === selectedVoiceURI);
   if (forceVoicePick || !hasValidSaved) {
-    const bestVoice = pickBestVoiceForGender(n.gender);
+    const bestVoice = pickBestVoiceForNarrator(n);
     if (bestVoice) {
       selectedVoiceURI = bestVoice.voiceURI;
       const sel = document.getElementById('voiceSelect');
@@ -1609,11 +1723,37 @@ function stopPlayback() {
   drawFrame();
 }
 
-// Gravacao direta do Canvas + Trilha Beat (+ Audio proprio ou Microfone) em WebM 9:16
+// Gravacao direta do Canvas + Trilha Beat + Voz do Narrador (Sistema/Guia, Audio proprio ou Microfone) em MP4/WebM 9:16
 let recorder = null;
 let recordedChunks = [];
+let recordedPreviewUrl = '';
 let micStream = null;
 let micSourceNode = null;
+let displayAudioStream = null;
+let displayAudioNode = null;
+
+function pickBestRecordingFormat() {
+  const candidates = [
+    { mime: 'video/mp4;codecs=avc1.42E01E,mp4a.40.2', ext: 'mp4' },
+    { mime: 'video/mp4;codecs=avc1,mp4a.40.2', ext: 'mp4' },
+    { mime: 'video/mp4', ext: 'mp4' },
+    { mime: 'video/webm;codecs=vp8,opus', ext: 'webm' },
+    { mime: 'video/webm;codecs=vp9,opus', ext: 'webm' },
+    { mime: 'video/webm', ext: 'webm' }
+  ];
+  for (const c of candidates) {
+    if (MediaRecorder.isTypeSupported(c.mime)) return c;
+  }
+  return { mime: '', ext: 'webm' };
+}
+
+function cleanupCaptureStreams() {
+  if (micSourceNode) { try { micSourceNode.disconnect(); } catch (e) {} micSourceNode = null; }
+  if (micStream) { micStream.getTracks().forEach(tr => tr.stop()); micStream = null; }
+  if (displayAudioNode) { try { displayAudioNode.disconnect(); } catch (e) {} displayAudioNode = null; }
+  if (displayAudioStream) { displayAudioStream.getTracks().forEach(tr => tr.stop()); displayAudioStream = null; }
+  setBeatToRecorder(true);
+}
 
 async function startRecording() {
   if (!window.MediaRecorder || !canvas.captureStream) {
@@ -1621,11 +1761,55 @@ async function startRecording() {
     return;
   }
   stopPlayback();
-  ensureAudio();
+  cleanupCaptureStreams();
+  await ensureAudio();
   currentSceneIdx = 0;
   sceneElapsed = 0;
   animTime = 0;
+  beatStep = 0;
   recordedChunks = [];
+
+  let capturedNarratorAudio = false;
+  const wantNarratorCapture = !customAudioEl
+    && document.getElementById('chkVoice').checked
+    && document.getElementById('chkCaptureNarrator').checked
+    && navigator.mediaDevices
+    && navigator.mediaDevices.getDisplayMedia;
+
+  if (wantNarratorCapture) {
+    document.getElementById('statusBox').innerHTML = '<strong>🎙 Passo rápido para gravar a voz do narrador:</strong> na janela que abriu, clique na aba <strong>Tela inteira</strong>, selecione sua tela e marque <strong>Também compartilhar o áudio do sistema</strong>.';
+    try {
+      displayAudioStream = await navigator.mediaDevices.getDisplayMedia({
+        video: true,
+        audio: {
+          echoCancellation: false,
+          noiseSuppression: false,
+          autoGainControl: false
+        },
+        systemAudio: 'include'
+      });
+      const audioTracks = displayAudioStream.getAudioTracks();
+      if (audioTracks.length > 0) {
+        const audioOnly = new MediaStream(audioTracks);
+        displayAudioNode = audioCtx.createMediaStreamSource(audioOnly);
+        const sysGain = audioCtx.createGain();
+        sysGain.gain.value = 1.05;
+        displayAudioNode.connect(sysGain);
+        sysGain.connect(audioDest);
+        // Evita eco/duplicacao do beat (ele ja e capturado pelo audio da guia/sistema junto com o narrador)
+        setBeatToRecorder(false);
+        capturedNarratorAudio = true;
+      } else {
+        displayAudioStream.getTracks().forEach(tr => tr.stop());
+        displayAudioStream = null;
+        setBeatToRecorder(true);
+      }
+    } catch (err) {
+      setBeatToRecorder(true);
+    }
+  } else {
+    setBeatToRecorder(true);
+  }
 
   if (document.getElementById('chkMic').checked && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
     try {
@@ -1637,6 +1821,13 @@ async function startRecording() {
     }
   }
 
+  // Garante AudioContext rodando e primeiro frame desenhado antes de iniciar MediaRecorder
+  if (audioCtx.state === 'suspended') {
+    try { await audioCtx.resume(); } catch (e) {}
+  }
+  drawFrame();
+
+  const fmt = pickBestRecordingFormat();
   isRecording = true;
 
   const videoStream = canvas.captureStream(30);
@@ -1645,37 +1836,54 @@ async function startRecording() {
     ...audioDest.stream.getAudioTracks()
   ]);
 
-  const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9,opus')
-    ? 'video/webm;codecs=vp9,opus'
-    : MediaRecorder.isTypeSupported('video/webm;codecs=vp8,opus')
-    ? 'video/webm;codecs=vp8,opus'
-    : 'video/webm';
-
-  recorder = new MediaRecorder(combined, { mimeType: mime, videoBitsPerSecond: 6000000 });
+  const recOpts = { videoBitsPerSecond: 6000000, audioBitsPerSecond: 128000 };
+  if (fmt.mime) recOpts.mimeType = fmt.mime;
+  recorder = new MediaRecorder(combined, recOpts);
   recorder.ondataavailable = e => { if (e.data && e.data.size > 0) recordedChunks.push(e.data); };
   recorder.onstop = () => {
-    if (micSourceNode) { try { micSourceNode.disconnect(); } catch (e) {} micSourceNode = null; }
-    if (micStream) { micStream.getTracks().forEach(tr => tr.stop()); micStream = null; }
-    const blob = new Blob(recordedChunks, { type: 'video/webm' });
-    const url = URL.createObjectURL(blob);
+    cleanupCaptureStreams();
+    const blobType = fmt.mime ? fmt.mime.split(';')[0] : 'video/webm';
+    const fileName = `PURGATORY_Reels_Apresentacao.${fmt.ext}`;
+    const blob = new Blob(recordedChunks, { type: blobType });
+    if (recordedPreviewUrl) URL.revokeObjectURL(recordedPreviewUrl);
+    recordedPreviewUrl = URL.createObjectURL(blob);
+
     const a = document.createElement('a');
-    a.href = url;
-    a.download = 'PURGATORY_Reels_Apresentacao.webm';
+    a.href = recordedPreviewUrl;
+    a.download = fileName;
     document.body.appendChild(a);
     a.click();
     a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 4000);
+
+    const pvBox = document.getElementById('recordedPreviewBox');
+    const pvVid = document.getElementById('recordedPreviewVideo');
+    const dlAgain = document.getElementById('btnDownloadAgain');
+    pvVid.src = recordedPreviewUrl;
+    dlAgain.href = recordedPreviewUrl;
+    dlAgain.download = fileName;
+    pvBox.style.display = 'flex';
+    document.getElementById('recordedPreviewTitle').textContent = `✅ Vídeo pronto (${fileName}) — dê Play abaixo para conferir o áudio:`;
+
     document.getElementById('recBadge').classList.remove('show');
     document.getElementById('btnRecord').disabled = false;
-    document.getElementById('statusBox').innerHTML = '<strong>✅ Vídeo baixado!</strong> Arquivo <code>PURGATORY_Reels_Apresentacao.webm</code> salvo em 1080×1920 (9:16)' + (customAudioEl ? ' com seu áudio de narração + trilha beat!' : ' com trilha beat e legendas sincronizadas.');
+
+    let audioSummary = 'com trilha beat streetwear';
+    if (customAudioEl) audioSummary = 'com seu áudio próprio + trilha beat';
+    else if (capturedNarratorAudio) audioSummary = 'com voz do narrador + trilha beat';
+    else if (document.getElementById('chkMic').checked) audioSummary = 'com voz do microfone + trilha beat';
+    else if (document.getElementById('chkVoice').checked) audioSummary = 'com trilha beat (para gravar também a voz do narrador, marque "Compartilhar áudio" na janela do navegador)';
+
+    document.getElementById('statusBox').innerHTML = `<strong>✅ Vídeo baixado!</strong> Arquivo <code>${fileName}</code> salvo em 1080×1920 (9:16) ${audioSummary}.`;
   };
 
   document.getElementById('recBadge').classList.add('show');
   document.getElementById('btnRecord').disabled = true;
-  document.getElementById('statusBox').textContent = 'Gravando animação Reels em 1080×1920 sincronizada com o texto completo... mantenha esta aba aberta até finalizar o download automático.';
+  document.getElementById('statusBox').textContent = capturedNarratorAudio
+    ? '🔴 Gravando Reels 1080×1920 com voz do narrador + trilha beat... mantenha esta aba aberta até concluir todas as cenas.'
+    : '🔴 Gravando Reels 1080×1920 com trilha beat... mantenha esta aba aberta até finalizar o download automático.';
 
-  recorder.start(250);
   startPlayback();
+  recorder.start(250);
 }
 
 function finishRecording() {
@@ -1685,17 +1893,24 @@ function finishRecording() {
   }
 }
 
-// Monta grade de Narradores
+// Monta grade de Narradores agrupada (Vozes Suaves primeiro, depois Cinema & Dublagem)
 const narratorGrid = document.getElementById('narratorGrid');
-narratorGrid.innerHTML = NARRATORS.map(n => `
+const renderNarratorCard = n => `
   <button type="button" class="narrator-card${n.id === selectedNarratorId ? ' active' : ''}" data-id="${n.id}">
     <div class="nc-head">
       <span class="nc-title">${n.icon} ${n.name}</span>
-      <span class="nc-tag">${n.tag}</span>
+      <span class="nc-tag${n.group === 'soft' ? ' soft' : ''}">${n.tag}</span>
     </div>
     <span class="nc-meta">${n.desc}</span>
   </button>
-`).join('');
+`;
+const softNarrators = NARRATORS.filter(n => n.group === 'soft');
+const cinemaNarrators = NARRATORS.filter(n => n.group !== 'soft');
+narratorGrid.innerHTML =
+  '<div class="narrator-group-title">🕊 Vozes Suaves &amp; Naturais</div>' +
+  softNarrators.map(renderNarratorCard).join('') +
+  '<div class="narrator-group-title">🎬 Estilos Cinema &amp; Dublagem</div>' +
+  cinemaNarrators.map(renderNarratorCard).join('');
 narratorGrid.querySelectorAll('.narrator-card').forEach(card => {
   card.onclick = () => selectNarrator(card.dataset.id, true, true);
 });
